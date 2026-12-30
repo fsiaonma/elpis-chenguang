@@ -1,0 +1,463 @@
+.daily,
+.shelf-empty,
+.shelf-grid article {
+  background: var(--paper);
+  border: 1px solid #dce5db;
+  border-radius: 18px;
+  overflow: hidden;
+}
+.daily {
+  box-shadow: 0 6px 24px #093f3409;
+}
+.daily-head,
+.daily-head span,
+.daily-title,
+.daily-foot,
+.first-use,
+.quick-library,
+.history-tools,
+.from-archive,
+.shelf-buttons,
+.save-tip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.daily-head {
+  background: #0d5146;
+  color: #ffefcf;
+  padding: 13px 22px;
+  font-size: 14px;
+  letter-spacing: 0.03em;
+}
+.daily-head span {
+  flex: none;
+}
+.daily-head button {
+  color: white;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.daily-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+  padding: 22px;
+  gap: 0 26px;
+  align-items: center;
+}
+.daily-picture {
+  grid-row: span 2;
+  position: relative;
+  height: 100%;
+  min-height: 260px;
+  border-radius: 13px;
+  overflow: hidden;
+  background: #f3e2c0;
+}
+.daily-picture img {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: cover;
+}
+.daily-picture span {
+  position: absolute;
+  bottom: 10px;
+  left: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  background: #fff2cf;
+  color: #77391c;
+  padding: 4px 10px;
+  border-radius: 6px;
+  letter-spacing: 0.05em;
+}
+.daily-title h1 {
+  margin: 0;
+  font:
+    700 31px/1.23 'Songti SC',
+    serif;
+  overflow-wrap: anywhere;
+}
+.daily-title button,
+.shelf-buttons button:first-child,
+.save-tip button {
+  font-size: 14px;
+  color: var(--teal);
+  flex-shrink: 0;
+  min-height: 36px;
+}
+.daily-info p,
+.shelf-grid p {
+  color: #994426;
+  font-size: 16px;
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.daily-action small,
+.local-hint {
+  display: block;
+  text-align: center;
+  margin-top: 8px;
+}
+.sf .daily-make,
+.sf .keep-product {
+  width: 100%;
+  min-height: 48px;
+  font-size: 16px;
+  margin-top: 6px;
+}
+.daily-foot {
+  border-top: 1px solid var(--line);
+}
+.daily-foot button,
+.first-use button,
+.quick-library button {
+  flex: 1;
+  min-height: 50px;
+  font-size: 15px;
+  color: var(--teal);
+  font-weight: 600;
+}
+.daily-foot button + button,
+.first-use button + button,
+.quick-library button + button {
+  border-left: 1px solid var(--line);
+}
+.first-use,
+.quick-library {
+  margin-top: 10px;
+  border-radius: 12px;
+  background: #e6f1ea;
+}
+.sf .ai-hero.compact {
+  margin-top: 14px;
+  background: none;
+  border-radius: 16px;
+}
+.sf .compact .sf-hero-content {
+  width: 100%;
+  padding: 0;
+}
+.compact .ai-demo,
+.compact .sf-supra,
+.compact h1,
+.sf .compact::before {
+  display: none;
+}
+.compact .capture-card {
+  border-color: var(--line);
+}
+.sf .compact .capture-cta {
+  grid-template-columns: 1fr 1fr;
+}
+.sf .compact .capture-cta label {
+  background: #eff6f2;
+  color: var(--teal);
+  border: 1px solid #dbe7dc;
+  min-height: 44px;
+}
+.shelf .sf-heading {
+  margin-bottom: 4px;
+}
+.shelf-hint,
+.shelf-empty p,
+.empty-hits {
+  font-size: 14px;
+  color: #526b62;
+  margin: 6px 0 15px;
+}
+.shelf {
+  padding-bottom: 24px;
+  border-bottom: 1px solid #d7e1d9;
+}
+.shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
+  gap: 12px;
+}
+.shelf-empty,
+.shelf-grid article {
+  padding: 14px;
+  display: grid;
+  align-items: center;
+  gap: 16px;
+  grid-template-columns: 31% minmax(0, 1fr);
+}
+.shelf-empty img,
+.shelf-grid img {
+  width: 100%;
+  aspect-ratio: 1;
+  height: auto;
+  object-fit: cover;
+  border-radius: 11px;
+}
+.shelf-empty b {
+  font-size: 16px;
+}
+.shelf-empty button {
+  font-size: 15px;
+}
+.shelf-grid h3 {
+  overflow-wrap: anywhere;
+}
+.shelf-grid p {
+  margin: 2px 0 8px;
+  font-size: 14px;
+}
+.shelf .shelf-buttons .sf-plain {
+  padding: 0 10px;
+  min-height: 38px;
+  background: #e8f5ef;
+  border: none;
+}
+.shelf .replace-pic {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: var(--teal);
+  cursor: pointer;
+}
+.replace-pic img {
+  width: 84px;
+  height: 84px;
+  object-fit: cover;
+  border-radius: 12px;
+}
+.shelf .ai-fields {
+  margin: 0;
+}
+.shelf .danger {
+  color: #a14325;
+  font-size: 14px;
+}
+.shelf .erase {
+  background: #973c20;
+}
+.sf .pref {
+  width: 100%;
+}
+.sf .pref small {
+  display: block;
+  font-size: 14px;
+}
+.history-tools {
+  margin-bottom: 18px;
+}
+.history-tools .sf-search {
+  flex: 1;
+  margin: 0;
+  min-width: 0;
+}
+.sf-search input {
+  width: 100%;
+  min-width: 0;
+  font-size: 16px;
+}
+.history-tools > button {
+  height: 44px;
+  padding: 0 9px;
+  border-radius: 10px;
+  background: white;
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+.history-tools > button[aria-pressed='true'] {
+  background: #fff1ce;
+  border-color: #d8b275;
+}
+.work-list button[aria-pressed='true'] svg,
+.history-tools > button[aria-pressed='true'] svg {
+  fill: #e9a63b;
+  color: #9b580b;
+}
+.sf .work-list .sf-row {
+  gap: 3px;
+  margin: 0;
+}
+.sf .work-list .sf-row button {
+  min-height: 38px;
+  min-width: 33px;
+}
+.work-list article > button b {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.work-list article > button span {
+  flex: none;
+}
+.sf .work-list button.again {
+  display: flex;
+  min-height: 38px;
+  color: var(--teal);
+  font-size: 14px;
+  background: #e5f1eb;
+  border-radius: 9px;
+  font-weight: 600;
+}
+.from-archive {
+  margin-bottom: 12px;
+  font-size: 14px;
+  color: #6e451a;
+  background: #fff1d4;
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+.from-archive small {
+  display: block;
+}
+.save-tip {
+  justify-content: center;
+  margin-top: 8px;
+  flex-wrap: wrap;
+  font-size: 14px;
+  color: #305b50;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.save-tip:empty {
+  display: none;
+}
+@media (max-width: 760px) {
+  .daily-body {
+    padding: 15px;
+    grid-template-columns: 35% minmax(0, 1fr);
+    gap: 6px 14px;
+  }
+  .daily-picture {
+    min-height: 118px;
+    grid-row: auto;
+  }
+  .daily-picture span {
+    font-size: 12px;
+    left: 6px;
+    bottom: 6px;
+    padding: 3px 7px;
+  }
+  .daily-title {
+    flex-wrap: wrap;
+    gap: 0 6px;
+  }
+  .daily-title h1 {
+    font-size: 24px;
+  }
+  .daily-action {
+    grid-column: 1/-1;
+  }
+  .daily-head {
+    padding: 12px 14px;
+  }
+  .daily-info p {
+    margin: 3px 0;
+  }
+  .daily-head button {
+    max-width: 46%;
+  }
+  .sf .daily-make {
+    margin: 0;
+  }
+  .sf .work-list small {
+    font-size: 12px;
+  }
+  .sf .sf-note {
+    font-size: 14px;
+  }
+  .sf .sf-hero.compact .sf-hero-content {
+    padding: 0;
+  }
+}
+@media (max-width: 370px) {
+  .shelf-grid article,
+  .shelf-empty {
+    padding: 10px;
+    gap: 10px;
+  }
+  .shelf .shelf-buttons .sf-plain {
+    padding: 0 6px;
+  }
+  .shelf-buttons button svg {
+    display: none;
+  }
+  .sf .work-list .sf-row {
+    gap: 0;
+    flex-wrap: wrap;
+  }
+  .sf .work-list .sf-row button {
+    min-width: 30px;
+  }
+  .sf .work-list small {
+    letter-spacing: -0.5px;
+  }
+  .daily-head {
+    padding: 11px;
+    font-size: 13px;
+  }
+  .daily-foot button,
+  .first-use button,
+  .quick-library button {
+    font-size: 14px;
+  }
+}
+.sf section.daily {
+  padding: 0;
+}
+.sf section.shelf {
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  border: none;
+}
+.sf section.shelf .sf-heading {
+  margin-top: 0;
+}
+.sf .replace-pic {
+  margin: 14px 0;
+}
+.dish-idea {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #854723;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 6px;
+}
+.dish-idea svg {
+  width: 16px;
+}
+.daily-head button:not(:disabled):hover {
+  color: #fff1cf;
+}
+.shelf .dialog .sf-warning {
+  color: #893f20;
+}
+.sf .ai-form .archive-choice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  font-weight: 500;
+  min-height: 42px;
+  margin-top: 7px;
+}
+.sf .archive-choice input {
+  width: 19px;
+  height: 19px;
+  accent-color: #09685b;
+  margin: 0;
+  padding: 0;
+}
+.sf .archive-choice + .ai-create {
+  margin-top: 4px;
+}
+.restored-gift img {
+  display: block;
+  width: min(100%, 320px);
+  margin: 12px auto;
+  object-fit: contain;
+}
+.restored-gift textarea {
+  width: 100%;
+  margin-top: 10px;
+}

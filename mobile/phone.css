@@ -1,0 +1,356 @@
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  touch-action: manipulation;
+}
+button,
+label,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+.sf-invite {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+  color: #09685b;
+  font-size: 14px;
+  background: #e8f4ee;
+  border-radius: 20px;
+  padding: 9px 14px;
+  font-weight: 600;
+}
+.sf-invite svg,
+.phone-jump svg {
+  width: 17px;
+  height: 17px;
+}
+.sf-nav .sf-shop {
+  display: none;
+}
+.sf-nav .sf-logo em {
+  font-size: 11px;
+}
+.invite-content {
+  text-align: center;
+  align-items: stretch;
+}
+.invite-content img {
+  display: block;
+  margin: 0 auto;
+}
+.invite-content input {
+  font-size: 16px;
+}
+.invite-content p {
+  margin: 0;
+}
+.invite-content button {
+  min-height: 45px;
+}
+.phone-jump {
+  display: flex;
+  justify-content: space-around;
+  color: #086956;
+  font-weight: 600;
+  font-size: 14px;
+  gap: 10px;
+}
+.phone-jump button {
+  padding: 10px 8px;
+  gap: 5px;
+}
+.sf-zoom.back {
+  background: #0c2421f5;
+  gap: 10px;
+  color: white;
+  padding: calc(env(safe-area-inset-top) + 12px) 12px calc(12px + env(safe-area-inset-bottom));
+}
+.sf-zoom img,
+.invite-content img {
+  -webkit-touch-callout: default;
+  user-select: auto;
+  -webkit-user-select: auto;
+}
+.sf-zoom img {
+  height: auto;
+  width: auto;
+  max-height: calc(100vh - 190px);
+  max-height: calc(100dvh - 190px - env(safe-area-inset-bottom) - env(safe-area-inset-top));
+  object-fit: contain;
+}
+.sf-zoom button,
+.sf-zoom a {
+  min-height: 40px;
+}
+.sf-zoom > strong {
+  font-size: 16px;
+  letter-spacing: 0.8px;
+}
+.phone-actions {
+  display: flex;
+  gap: 14px;
+}
+.phone-actions a,
+.phone-actions button {
+  padding: 8px 17px;
+  border-radius: 9px;
+  background: #fff2;
+  font-size: 14px;
+  color: white;
+  text-decoration: none;
+}
+.phone-actions button {
+  background: #fce2a7;
+  color: #123e35;
+}
+.toast {
+  white-space: normal;
+  width: max-content;
+  max-width: 90vw;
+  text-align: center;
+}
+.dialog {
+  max-height: 86vh;
+  max-height: 86dvh;
+  max-width: 100%;
+  min-width: 0;
+}
+.sf-copy {
+  font-size: 16px;
+  line-height: 1.55;
+  min-height: 220px;
+}
+.sf-preview {
+  grid-column: 1;
+  grid-row: 1;
+}
+.sf-options {
+  grid-column: 2;
+  grid-row: 1/3;
+}
+@media (min-width: 761px) {
+  .phone-jump {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .sf-nav {
+    height: 60px;
+  }
+  .sf-nav .sf-sections button {
+    font-size: 12px;
+  }
+  .sf-nav .sf-sections button.current {
+    font-weight: 700;
+  }
+  .sf .sf-supra {
+    font-size: 12px;
+    letter-spacing: 0.7px;
+    color: #984326;
+  }
+  .sf .sf-supra span {
+    display: inline;
+  }
+  .sf-hero h1 {
+    font-size: 29px;
+  }
+  .sf .sf-tips {
+    justify-content: space-between;
+    gap: 4px;
+    font-size: 13px;
+    margin-top: 9px;
+  }
+  .sf .sf-tips button {
+    font-size: 14px;
+    min-height: 32px;
+    padding: 0 7px;
+    background: #ffffff70;
+    border-radius: 8px;
+  }
+  .sf .sf-hero-content {
+    padding-bottom: 11px;
+  }
+  .sf-compose textarea,
+  .sf-composer-panel textarea,
+  .sf .sf-options input,
+  .sf .sf-options textarea,
+  .dialog input,
+  .dialog select,
+  .dialog textarea,
+  main textarea,
+  .sf-search input,
+  .sf-profile input {
+    font-size: 16px;
+  }
+  .sf .sf-compose textarea {
+    line-height: 1.5;
+    min-height: 54px;
+  }
+  .sf .sf-btn,
+  .sf .sf-add,
+  .sf .sf-plain {
+    min-height: 42px;
+    font-size: 14px;
+  }
+  .sf .sf-add {
+    padding: 0 9px;
+  }
+  .sf .sf-shortcuts button {
+    padding: 12px 5px;
+  }
+  .sf .sf-shortcuts {
+    margin-bottom: 18px;
+  }
+  .sf .sf-heading {
+    gap: 8px;
+  }
+  .sf .sf-heading button:not(.sf-btn, .sf-plain) {
+    font-size: 14px;
+    min-height: 34px;
+  }
+  .sf .sf-hero + .sf-shortcuts {
+    margin-top: 12px;
+  }
+  .sf .sf-foot {
+    font-size: 12px;
+  }
+  .sf {
+    padding-bottom: calc(75px + env(safe-area-inset-bottom));
+  }
+  .sf .sf-preview {
+    padding: 12px 12px 14px;
+    gap: 9px;
+  }
+  .sf .sf-preview > button {
+    width: min(100%, 42vh);
+    width: min(100%, 42svh);
+  }
+  .sf .sf-editor {
+    gap: 7px;
+  }
+  .sf .sf-styles {
+    display: flex;
+    overflow: auto;
+    padding: 3px 1px;
+    gap: 8px;
+    scroll-snap-type: x proximity;
+  }
+  .sf .sf-styles button {
+    flex-shrink: 0;
+    width: 68px;
+    font-size: 12px;
+    scroll-snap-align: start;
+  }
+  .sf .sf-styles button span {
+    display: block;
+  }
+  .sf .sf-options .sf-price label {
+    font-size: 14px;
+  }
+  .sf .sf-options .sf-price input {
+    width: 67px;
+  }
+  .sf .sf-options .sf-price label:nth-child(2) input {
+    width: 49px;
+  }
+  .sf .sf-options .sf-row small {
+    font-size: 12px;
+  }
+  .sf .sf-options .sf-rule button {
+    font-size: 14px;
+    min-height: 39px;
+  }
+  .sf .sf-composer-panel .sf-row,
+  .sf .sf-price {
+    flex-wrap: wrap;
+  }
+  .sf .sf-goods .sf-row {
+    flex-wrap: wrap;
+  }
+  .sf .sf-row > h3 {
+    overflow-wrap: anywhere;
+  }
+  .sf .sf-profile .sf-row > div:not(.grow) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .sf .sf-profile .sf-plain {
+    flex-shrink: 0;
+  }
+  .sf .sf-profile small {
+    font-size: 13px;
+  }
+  .sf .sf-note {
+    flex-wrap: wrap;
+  }
+  .sf .sf-plan {
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .sf .sf-plan button {
+    font-size: 13px;
+  }
+  .sf .sf-plan small {
+    font-size: 12px;
+  }
+  main {
+    padding-bottom: calc(150px + env(safe-area-inset-bottom));
+  }
+  .back .dialog {
+    overscroll-behavior: contain;
+  }
+  .sf .sf-preview .sf-row {
+    width: 100%;
+    gap: 10px;
+  }
+  .sf .sf-preview .sf-row button {
+    flex: 1;
+  }
+}
+@media (max-width: 370px) {
+  .sf .sf-hero h1 {
+    font-size: 26px;
+  }
+  .sf .sf-hint,
+  .sf .sf-tips span,
+  .sf .sf-rule button svg,
+  .sf .sf-add svg,
+  .sf .sf-preview .sf-row svg,
+  .sf .sf-heading button svg {
+    display: none;
+  }
+  .sf .sf-btn,
+  .sf .sf-add,
+  .sf .sf-plain {
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .sf .sf-options .sf-rule button {
+    font-size: 13px;
+  }
+  .sf .sf-options .sf-row {
+    gap: 5px;
+  }
+  .sf .sf-heading button:not(.sf-btn, .sf-plain) {
+    font-size: 13px;
+  }
+  .phone-jump button {
+    font-size: 13px;
+    padding: 10px 5px;
+  }
+  .sf .sf-supra {
+    font-size: 11px;
+  }
+}
+@media (max-width: 360px) {
+  .sf .sf-compose textarea {
+    font-size: 16px;
+    min-height: 56px;
+  }
+  .sf .sf-options .sf-price button {
+    margin-left: auto;
+  }
+  .sf .sf-options .sf-price {
+    justify-content: space-between;
+  }
+}

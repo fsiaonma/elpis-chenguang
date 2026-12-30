@@ -1,0 +1,6 @@
+TensorFlow.js 4.22.0 and MobileNet V1 0.50 224 (Google / TensorFlow authors)
+Apache License 2.0, see LICENSE.txt and retained source notices.
+https://github.com/tensorflow/tfjs
+https://storage.googleapis.com/tfjs-models/tfjs/mobilenet_v1_0.50_224/model.json
+Seaflow modifications: feature extractor without classification head, 160 px input, quantized weights.
+The category reference vectors use synthetic samples. The Chinese GRU is trained locally for Seaflow.

@@ -1,0 +1,25 @@
+[
+  {
+    "id": "sea.quote",
+    "purpose": "在商家私有会话内按批次整单核价，生成白名单客户报价和推广素材",
+    "contract": "{ lots, q, c, pins } → { plans, reason }，经客户投影生成预览和双渠道文案",
+    "implementation": "app/modules/sea/core.ts#solve",
+    "entries": ["app/modules/sea/agent.ts", "app/modules/sea/marketing.ts", "app/modules/sea/sea.module.ts"],
+    "skills": ["check-sea"],
+    "rules": "sdd/mvp/spec.md",
+    "evidence": "sdd/mvp/spec.md#decision",
+    "verify": "scripts/verify.cjs",
+    "analysis": {
+      "sources": ["app/modules", "app/skills", "app/agents", "app/pages"],
+      "knowledge": [
+        { "category": "business_rule", "title": "不跨批超卖", "quote": "3000 克恰够，2999 克拒绝该批" },
+        { "category": "decision", "title": "私有调用", "quote": "业务入口仅允许持有私有会话凭证的当前商家" },
+        {
+          "category": "business_scenario",
+          "title": "缺货不报价",
+          "quote": "assert.equal(short.plans.length, 0)"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.ui.json",
+  "compilerOptions": {"resolveJsonModule":true, "rootDir": "..", "types": ["node", "vite/client"] },
+  "include": ["*.ts", "*.vue", "ai/*.ts", "../app/pages/**/*"]
+}

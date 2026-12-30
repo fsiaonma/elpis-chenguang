@@ -1,0 +1,10 @@
+{
+  "name": "elpis-chenguang-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "db:generate":"bash scripts/db.sh",
+    "build": "bash scripts/build.sh",
+    "validate": "node scripts/validate-artifact.mjs"
+  }
+}

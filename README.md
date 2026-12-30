@@ -1,53 +1,72 @@
 <div align="center">
 
-<img src="docs/images/light.webp" width="72" height="72" alt="呈光 AI">
+<img src="docs/images/light.webp" width="72" height="72" alt="Chenguang AI">
 
-# 呈光 AI · Chenguang AI
+# Chenguang AI · 呈光 AI
 
-**一张商品照，一条朋友圈。**
+**Turn a product photo into a poster and an editable caption for WeChat Moments.**
 
-[官网](https://fsiaonma.github.io/elpis-chenguang/) · [使用示例](https://fsiaonma.github.io/elpis-chenguang/demo/) · [体验应用](https://seaflow-h5.active-moth-0679.chatgpt.site/) · [English](https://fsiaonma.github.io/elpis-chenguang/?lang=en)
+[Website](https://fsiaonma.github.io/elpis-chenguang/?lang=en) · [Interactive examples](https://fsiaonma.github.io/elpis-chenguang/demo/?lang=en) · [Mobile app](https://seaflow-h5.active-moth-0679.chatgpt.site/) · [Quick start](#quick-start) · [Deployment](guides/DEPLOYMENT.md)
+
+**English** · [简体中文](README.zh-CN.md)
 
 </div>
 
-呈光 AI 帮小店把商品照做成适合微信朋友圈的竖版海报，配上一段可以改写的文字。这个仓库包含中英文官网和交互示例。实际应用独立运行，支持商品识别、海报排版和文案生成。
-
-| [鲜花 · 郁金香](https://fsiaonma.github.io/elpis-chenguang/demo/?item=tulips) | [烘焙 · 可颂](https://fsiaonma.github.io/elpis-chenguang/demo/?item=croissant) | [箱包 · 手袋](https://fsiaonma.github.io/elpis-chenguang/demo/?item=handbag) |
+| [Florist · Tulips](https://fsiaonma.github.io/elpis-chenguang/demo/?item=tulips&lang=en) | [Bakery · Croissant](https://fsiaonma.github.io/elpis-chenguang/demo/?item=croissant&lang=en) | [Boutique · Handbag](https://fsiaonma.github.io/elpis-chenguang/demo/?item=handbag&lang=en) |
 | --- | --- | --- |
-| ![花影](docs/images/tulips-preview.png) | ![封面](docs/images/croissant-preview.png) | ![留白](docs/images/handbag-preview.png) |
+| ![Tulips poster](docs/images/tulips-preview.png) | ![Croissant poster](docs/images/croissant-preview.png) | ![Handbag poster](docs/images/handbag-preview.png) |
 
-## 给烘焙店的可颂做一条朋友圈
+Chenguang helps small shops prepare posts using their own photos. Confirm the product name, pick a tone and review the result. Change layouts, rewrite the caption or save the product for your next post. The website and demo support English and Chinese. The creation app uses Chinese.
 
-开店前，想告诉熟客今天的咖啡配什么好。打开[烘焙示例](https://fsiaonma.github.io/elpis-chenguang/demo/?item=croissant)，切换「原图」和「海报」，看看留在画面上方的空间如何放下标题。
+## Quick start
 
-1. 在「朋友圈文案」里试着把最后一句改成自己的说法。点「复制文案」，再点「下载海报」保存 1200 × 1600 的 PNG。
-2. 要制作自己店里的内容，点「用自己的照片创作」。选择一张商品照，选择识别方式，核对品名。可以补充规格和售价。
-3. 选择「日常分享」，点「生成海报和文案」。想用示例的排版，可以在「换版式」里选择「封面」。
-4. 核对成品，点「复制文案并打开海报」，长按保存。去微信朋友圈选图、粘贴配文并自行确认发布。
-
-> 吃可颂，我有个小习惯。盘里掉的几片酥皮也要用指尖一点，送进嘴里，再喝最后一口咖啡。
-
-示例页采用合成商品图和呈光预先生成的作品。文字编辑只在当前页面生效。使用自己的图片时请避开顾客信息，并在发布前核对品名和商品描述。
-
-## 本地预览
-
-静态网页无构建步骤。在仓库根目录运行以下命令，打开 [本地首页](http://127.0.0.1:9086/) 或 [本地示例](http://127.0.0.1:9086/demo/)。
+Use Git, Bash and Node.js 22.12+ with npm on macOS, Linux or WSL. The local preview works without an API key, account or external database.
 
 ```sh
-python3 -m http.server 9086 --bind 127.0.0.1 --directory docs
+git clone https://github.com/fsiaonma/elpis-chenguang.git
+cd elpis-chenguang
+npm ci --ignore-scripts
+npm run build:phone
+npm run start:phone
 ```
 
-可选的浏览器测试使用 Node.js、Playwright Core 和本机 Chrome。保持预览服务运行，在另一终端执行以下命令。
+Open the [local mobile app](http://127.0.0.1:9041/) and select a sample. On-device recognition covers a small set of dried foods. Enter other names manually or [configure cloud recognition](guides/DEPLOYMENT.md). Stop the server with Ctrl+C.
 
-```sh
-npm install --no-save --no-package-lock playwright-core@1.56.0
-node tests/pages.cjs
-```
+## Examples
 
-GitHub Pages 从 `main` 分支的 `/docs` 目录发布。静态站点不需要模型凭据。
+### Make a bakery post
 
-## English
+1. In the [bakery demo](https://fsiaonma.github.io/elpis-chenguang/demo/?item=croissant&lang=en), switch between the original and the poster. Edit the last sentence, copy the caption and download a 1200 × 1600 PNG. The demo uses synthetic photos and pre-rendered designs. Edits last only for the current page.
+2. In the [mobile app](https://seaflow-h5.active-moth-0679.chatgpt.site/), select your photo or use the [sample croissant](docs/images/croissant.jpg). If prompted, choose **仅在本机处理** for local processing. Confirm or type **可颂**. Size and price are optional.
+3. Select **日常分享** (everyday post) and **生成海报和文案** (generate). Under **换版式**, select **封面** (cover). Edit the copy to match your shop.
+4. Tap **复制文案并打开海报** to copy the caption and open the poster. Long-press to save it, then add the image and paste the text in WeChat Moments. You control publication.
 
-Chenguang AI turns product photos into posters and editable captions for WeChat Moments. [Explore a bakery example](https://fsiaonma.github.io/elpis-chenguang/demo/?item=croissant&lang=en), switch between the source photo and finished design, then edit and copy the caption or download the poster. The linked creation app runs separately and uses a Chinese interface.
+> I always save the last few flakes of croissant on my plate for one more sip of coffee.
 
-Built on [Elpis](https://github.com/fsiaonma/elpis).
+Keep faces, receipts and contact details out of uploads. A suspected screenshot or chart prompts you to replace the image or enter a name. Check the product, price and claims before sharing.
+
+### Check a bulk quote
+
+After installation, run `npm run build` followed by `npm start`. Open the [desktop workspace](http://127.0.0.1:8041/view/sea). Try `中秋礼盒，干贝150克，每盒299元，20盒，别放虾皮` with the synthetic inventory. Twenty boxes require 3,000 g from one batch. A batch with 2,999 g fails. Customer drafts exclude costs, commissions and margins. Run `npm run verify:business` to replay the [business rules](sdd/mvp/spec.md) and [customer field checks](scripts/verify.cjs).
+
+## Source map
+
+| Path | Contents |
+| --- | --- |
+| [mobile/](mobile/) | Vue mobile app, product library, poster history, backup, feedback and reports |
+| [mobile/ai/](mobile/ai/) · [mobile/inference/](mobile/inference/) | Screenshot detection, synthetic samples, training scripts and [model notices](mobile/inference/NOTICE.txt) |
+| [mobile/server/](mobile/server/) · [mobile-site/](mobile-site/) | Model proxy, metrics, sync, Worker build, schema and migrations |
+| [app/](app/) · [config/](config/) | Elpis 3.0.0 desktop workspace, agent, skill, pricing, poster and copy logic |
+| [wechat/](wechat/) | Optional, separately configured WeChat official account gateway |
+| [docs/](docs/) · [docs/demo/](docs/demo/) | Bilingual GitHub Pages site and interactive demo |
+| [tests/](tests/) · [scripts/](scripts/) | Tests, browser checks, packaging and promotional tooling |
+
+## Verification and deployment
+
+- `npm run verify:source` runs the test suite, desktop build, business checks, mobile build and public Worker checks.
+- With Chrome installed and the mobile preview running, run `npm run verify:graphic`, `npm run verify:editorial` and `npm run verify:flow` in a second terminal to check screenshots, six layouts, exports and responsive behavior.
+- The [deployment guide](guides/DEPLOYMENT.md) covers hosting, the desktop server, WeChat and data boundaries. Pages serves `docs/` only. The live app runs separately.
+
+The repository includes sample inventory, synthetic images and the small on-device inference assets. Merchant records, report credentials, private hosting configuration, logs and optional desktop model downloads are excluded.
+
+Built with [Elpis](https://github.com/fsiaonma/elpis).
