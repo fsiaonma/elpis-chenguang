@@ -145,8 +145,12 @@ async function verify() {
       }
       await click('#lang')
       await click('.demo-home')
+      await p.waitForURL((url) => url.pathname === base.pathname && url.searchParams.get('lang') === 'en', {
+        waitUntil: 'domcontentloaded',
+      })
       await q('#source').waitFor()
       assert.equal(await q('html').getAttribute('lang'), 'en')
+      assert.equal(await q('.start').innerText(), 'Live demo')
       await click('.start')
       await q('.front .concealed').waitFor()
       assert.equal(await q('html').getAttribute('lang'), 'en')
