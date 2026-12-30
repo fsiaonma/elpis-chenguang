@@ -1,3 +1,4 @@
+import { storageKey } from './runtime'
 import type { State } from '../modules/sea/agent'
 import type { PublicDraft } from '../modules/sea/marketing'
 import type { Plan } from '../modules/sea/core'
@@ -54,7 +55,7 @@ function notifySync() {
 let connection: Promise<IDBDatabase>
 function db() {
   return (connection ??= new Promise((resolve, reject) => {
-    const req = indexedDB.open('seaflow-local-v3', 1)
+    const req = indexedDB.open(storageKey('seaflow-local-v3'), 1)
     req.onupgradeneeded = () => req.result.createObjectStore('private')
     req.onsuccess = () => resolve(req.result)
     req.onerror = () => reject(req.error)

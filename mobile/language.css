@@ -1,0 +1,136 @@
+.sea-nav .sea-lang,
+.sea-nav .demo-home {
+  color: #644d89;
+  font:
+    600 13px/1.25 system-ui,
+    sans-serif;
+  white-space: nowrap;
+  min-width: 32px;
+  min-height: 38px;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  text-decoration: none;
+}
+.sea-nav .demo-home {
+  font-weight: 500;
+  color: #70657d;
+}
+.sea-nav .demo-home::before {
+  content: '←';
+  margin-right: 4px;
+}
+.demo-note {
+  display: block;
+  margin-top: 10px;
+  text-align: center;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #71657f;
+}
+.sea:lang(en) .studio-intro h1 {
+  font:
+    500 clamp(36px, 4.2vw, 64px)/1.1 Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.sea:lang(en) .studio-intro p {
+  letter-spacing: 0;
+}
+.sea:lang(en) .photo-actions label,
+.sea:lang(en) .photo-actions .try-once {
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.sea:lang(en) .folio .sample-link {
+  letter-spacing: 0;
+}
+.sea:lang(en) .sf-heading button {
+  white-space: nowrap;
+}
+.sea:lang(en) .sea-brand {
+  letter-spacing: -0.03em;
+}
+.sea:lang(en) .sea-stage,
+.sea:lang(en) .sf-studio {
+  overflow-wrap: anywhere;
+}
+.sea:lang(en) .sea-history {
+  white-space: nowrap;
+}
+.sea:lang(en) .ai-content .sf-btn {
+  letter-spacing: 0;
+}
+@media (max-width: 760px) {
+  .sea .sea-nav {
+    gap: 10px;
+  }
+  .sea:lang(en) .sea-nav .sea-brand {
+    font-size: 18px;
+    gap: 5px;
+  }
+  .sea:lang(en) .sea-brand img {
+    width: 27px;
+    height: 27px;
+  }
+  .sea:lang(en) .studio-intro h1 {
+    font-size: clamp(25px, 7.2vw, 40px);
+    letter-spacing: -0.045em;
+  }
+  .sea:lang(en) .studio-intro h1 span {
+    margin-left: 0.17em;
+  }
+  .sea:lang(en) .studio-intro p {
+    font-size: 14px;
+  }
+  .sea:lang(en) .sf-heading h2 {
+    font-size: 18px;
+  }
+  .sea:lang(en) .photo-actions label {
+    font-size: 15px;
+  }
+  .sea:lang(en) .ai-voices button {
+    font-size: 13px;
+    padding-inline: 5px;
+  }
+  .sea:lang(en) .ai-picker button {
+    font-size: 12px;
+  }
+}
+@media (max-width: 540px) {
+  .sea .sea-nav {
+    gap: 6px;
+  }
+  .sea .sea-nav .sea-history span {
+    display: none;
+  }
+  .sea .sea-nav .sea-history {
+    width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+  .sea .demo-note {
+    font-size: 11px;
+  }
+  .sea:lang(en) .sf-heading button {
+    font-size: 12px;
+    padding-inline: 5px;
+  }
+}
+@media (max-width: 360px) {
+  .sea .sea-nav {
+    gap: 4px;
+  }
+  .sea:lang(en) .sea-nav .sea-brand {
+    font-size: 16px;
+  }
+  .sea:lang(en) .sea-brand img {
+    display: none;
+  }
+  .sea:lang(en) .sea-nav .sea-brand span {
+    font-size: 12px;
+  }
+  .sea .demo-home::before {
+    display: none;
+  }
+}

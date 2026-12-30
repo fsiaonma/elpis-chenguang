@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { tr, english, localize } from '../app/pages/locale'
+import { demo } from '../app/pages/runtime'
 import Backup from './Backup.vue'
 import { accessKind, closeBackup, initialMode } from './access'
 import { ref, computed, onMounted, onUnmounted, watch, shallowRef } from 'vue'
@@ -39,8 +41,16 @@ const busy = ref(''),
   choosing = ref(false),
   useLocal = ref(false),
   confirmCloud = ref(false)
-const login = '/signin-with-chatgpt?return_to=' + encodeURIComponent('/?merchant=1#shop')
-const logout = '/signout-with-chatgpt?return_to=' + encodeURIComponent('/#shop')
+const login = computed(() =>
+  demo
+    ? '?account=demo' + (english.value ? '&lang=en' : '') + '#shop'
+    : '/signin-with-chatgpt?return_to=' + encodeURIComponent('/?merchant=1#shop'),
+)
+const logout = computed(() =>
+  demo
+    ? '?account=exit' + (english.value ? '&lang=en' : '') + '#shop'
+    : '/signout-with-chatgpt?return_to=' + encodeURIComponent('/#shop'),
+)
 const enabled = computed(() => !!local.value?.mark.enabled)
 const pending = computed(() => !!local.value && local.value.change !== local.value.mark.clean)
 const guestReady = computed(() => guest.value && hasContent(guest.value) && !local.value?.mark.imported)
@@ -281,97 +291,117 @@ async function leaving(e: MouseEvent) {
   <div v-if="page === 'shop'" class="merchant">
     <Backup v-if="!accountId" :login="login" :editing="editing" />
     <template v-else>
+      <p v-if="demo" class="scope">
+        {{ localize('模拟同步 · 数据只在此浏览器中保存。', 'Simulated sync · Data stays in this browser.') }}
+      </p>
       <div class="merchant-top">
         <span class="cloud-icon"
           ><LoaderCircle v-if="busy" class="spin" /><CloudOff v-else-if="issue || conflict" /><CircleCheck
             v-else-if="enabled" /><Cloud v-else
         /></span>
         <div>
-          <h3 role="status">{{ title }}</h3>
+          <h3 role="status">{{ tr(title) }}</h3>
           <p>
-            {{ label }}<span class="account-mode">{{ enabled ? '自动同步' : '仅本机' }}</span>
+            {{ tr(label) }}<span class="account-mode">{{ tr(enabled ? '自动同步' : '仅本机') }}</span>
           </p>
         </div>
         <button class="manage-cloud" @click="details = !details" :aria-expanded="details">
-          管理<ChevronDown />
+          {{ tr('管理') }}<ChevronDown />
         </button>
       </div>
-      <p class="cloud-warning" v-if="issue">{{ issue }}</p>
+      <p class="cloud-warning" v-if="issue">{{ tr(issue) }}</p>
       <div class="cloud-info" v-if="remote?.data">
-        <b>{{ remote.data.shop.name || '云端店铺' }}</b
-        ><span>{{ stats(remote.data) }}</span
-        ><small>云端更新于 {{ timeText(remote.time) }}</small>
+        <b>{{ tr(remote.data.shop.name || '云端店铺') }}</b
+        ><span>{{ tr(stats(remote.data)) }}</span
+        ><small>{{ tr('云端更新于') }}{{ tr(timeText(remote.time)) }}</small>
       </div>
-      <a v-if="expired" class="cloud-primary" :href="login" target="_top">重新登录</a>
+      <a v-if="expired" class="cloud-primary" :href="login" target="_top">{{ tr('重新登录') }}</a>
       <button v-else-if="issue" class="cloud-primary" :disabled="!!busy" @click="run(retryMode)">
-        重试同步
+        {{ tr('重试同步') }}
       </button>
       <template v-else-if="conflict && local">
         <p class="cloud-warning">
-          本机有
-          {{
-            stats(local.data)
-          }}。合并会保留两边商品和海报，包括一端已移除的项目。同款有修改会保留两份。请选择要使用的店铺资料。
+          {{ tr('本机有') }}{{ tr(stats(local.data))
+          }}{{
+            tr(
+              '。合并会保留两边商品和海报，包括一端已移除的项目。同款有修改会保留两份。请选择要使用的店铺资料。',
+            )
+          }}
         </p>
         <div class="shop-pick">
           <button :aria-pressed="!useLocal" @click="useLocal = false">
-            云端 · {{ remote?.data?.shop.name || '未命名' }}
+            {{ tr('云端 ·') }}{{ tr(remote?.data?.shop.name || '未命名') }}
           </button>
           <button :aria-pressed="useLocal" @click="useLocal = true">
-            本机 · {{ local.data.shop.name || '未命名' }}
+            {{ tr('本机 ·') }}{{ tr(local.data.shop.name || '未命名') }}
           </button>
         </div>
-        <button class="cloud-primary" :disabled="!!busy" @click="run('merge')">合并并同步</button>
-        <button v-if="!confirmCloud" class="cloud-sub" @click="confirmCloud = true">只采用云端资料</button>
+        <button class="cloud-primary" :disabled="!!busy" @click="run('merge')">{{ tr('合并并同步') }}</button>
+        <button v-if="!confirmCloud" class="cloud-sub" @click="confirmCloud = true">
+          {{ tr('只采用云端资料') }}
+        </button>
         <template v-else
-          ><p class="cloud-warning">本机账号分区内未同步的商品、店铺和海报将被替换，无法撤销。</p>
-          <button class="cloud-sub danger" :disabled="!!busy" @click="run('restore')">确认替换本机资料</button
-          ><button class="cloud-sub" @click="confirmCloud = false">取消</button></template
+          ><p class="cloud-warning">{{ tr('本机账号分区内未同步的商品、店铺和海报将被替换，无法撤销。') }}</p>
+          <button class="cloud-sub danger" :disabled="!!busy" @click="run('restore')">
+            {{ tr('确认替换本机资料') }}</button
+          ><button class="cloud-sub" @click="confirmCloud = false">{{ tr('取消') }}</button></template
         >
       </template>
       <template v-else-if="remote">
         <p class="scope" v-if="!enabled || details">
-          <ShieldCheck />同步店铺资料、二维码、商品照片、历史海报和文案。报价库存、成本与询单留在本机。删除操作也会同步。
+          <ShieldCheck />{{
+            tr(
+              '同步店铺资料、二维码、商品照片、历史海报和文案。报价库存、成本与询单留在本机。删除操作也会同步。',
+            )
+          }}
         </p>
         <template v-if="guestReady && guest && (!enabled || details)">
           <p class="scope" v-if="!choosing">
-            要备份之前存在这台手机上的资料，请先点下方「导入本机访客资料」。
+            {{ tr('要备份之前存在这台手机上的资料，请先点下方「导入本机访客资料」。') }}
           </p>
           <button class="import-local" @click="choosing = !choosing" :aria-expanded="choosing">
             <CloudUpload /><span
-              >导入本机访客资料<small>{{ stats(guest) }}</small></span
+              >{{ tr('导入本机访客资料') }}<small>{{ tr(stats(guest)) }}</small></span
             ><ChevronDown />
           </button>
           <div v-if="choosing">
             <p class="cloud-warning">
-              请确认访客资料属于你。将合并商品和历史，优先保留已有店铺资料，原访客副本仍留在本机。
+              {{ tr('请确认访客资料属于你。将合并商品和历史，优先保留已有店铺资料，原访客副本仍留在本机。') }}
             </p>
             <button class="cloud-primary" :disabled="!!busy" @click="run('import')">
-              确认导入并开启同步
+              {{ tr('确认导入并开启同步') }}
             </button>
           </div>
         </template>
         <button v-if="!enabled && !choosing" class="cloud-primary" :disabled="!!busy" @click="run('start')">
           <CloudDownload v-if="available" /><CloudUpload v-else />{{
-            available ? (filled ? '核对两边资料' : '恢复店铺并开启同步') : '开启云同步'
+            tr(available ? (filled ? '核对两边资料' : '恢复店铺并开启同步') : '开启云同步')
           }}
         </button>
         <button v-if="enabled && !choosing" class="cloud-sub sync-check" :disabled="!!busy" @click="run()">
-          <RefreshCw />立即同步
+          <RefreshCw />{{ tr('立即同步') }}
         </button>
       </template>
       <div v-if="details" class="cloud-manage">
-        <p>
-          清理微信缓存前，请确认显示「已同步」。{{
-            accessKind === 'code'
-              ? '新手机选择「用恢复码找回」，输入保存的恢复码。'
-              : accessKind === 'wx'
-                ? '新手机用同一微信登录。'
-                : '新手机用相同的 ChatGPT 账号登录。'
-          }}退出后访客副本仍可见。
+        <p v-if="demo">
+          {{ localize('模拟账号仅在本浏览器生效。', 'Demo accounts are local to this browser.') }}
         </p>
-        <button v-if="enabled" :disabled="!!busy" @click="run('pause')">暂停此设备同步</button>
-        <a :href="accessKind ? '#shop' : logout" target="_top" @click="leaving"><LogOut />退出账号</a>
+        <p v-if="!demo">
+          {{ tr('清理微信缓存前，请确认显示「已同步」。')
+          }}{{
+            tr(
+              accessKind === 'code'
+                ? '新手机选择「用恢复码找回」，输入保存的恢复码。'
+                : accessKind === 'wx'
+                  ? '新手机用同一微信登录。'
+                  : '新手机用相同的 ChatGPT 账号登录。',
+            )
+          }}{{ tr('退出后访客副本仍可见。') }}
+        </p>
+        <button v-if="enabled" :disabled="!!busy" @click="run('pause')">{{ tr('暂停此设备同步') }}</button>
+        <a :href="accessKind ? '#shop' : logout" target="_top" @click="leaving"
+          ><LogOut />{{ tr('退出账号') }}</a
+        >
       </div>
     </template>
   </div>
@@ -380,7 +410,7 @@ async function leaving(e: MouseEvent) {
     class="sync-pill"
     @click="emit('go', 'shop')"
   >
-    <Cloud />{{ !enabled && available ? '恢复云端店铺' : title }}
+    <Cloud />{{ tr(!enabled && available ? '恢复云端店铺' : title) }}
   </button>
 </template>
 <style scoped>

@@ -1,10 +1,11 @@
+import { tr } from './locale'
 import type { PublicDraft } from '../modules/sea/marketing'
 import type { Shop } from './library.ts'
 import { yuan } from '../modules/sea/core.ts'
 
-const botanical = /花束|鲜花|郁金香|玫瑰|牡丹|合花|向日葵|绣球|绿植|多肉/
-const bakery = /可颂|牛角包|吐司|面包|贝果|曲奇|蛋糕|甜甜圈|饼干|咖啡/
-const fashion = /手袋|包$|衫|裙|外套|围巾|裤|鞋|帽|表$|眼镜|饰|项链|耳环|香水/
+const botanical = /[Tt]ulips?|花束|鲜花|郁金香|玫瑰|牡丹|合花|向日葵|绣球|绿植|多肉/
+const bakery = /[Cc]roissants?|可颂|牛角包|吐司|面包|贝果|曲奇|蛋糕|甜甜圈|饼干|咖啡/
+const fashion = /[Hh]andbags?|手袋|包$|衫|裙|外套|围巾|裤|鞋|帽|表$|眼镜|饰|项链|耳环|香水/
 const english = new Map(
   Object.entries({
     郁金香: 'Tulips',
@@ -115,6 +116,7 @@ export function editorial(
   const latin = english.get(d.title)
   const credit = [card.example ? '合成示例' : '', card.ai ? 'AI 辅助创作' : shop.watermark ? '呈光制作' : '']
     .filter(Boolean)
+    .map(tr)
     .join('  ·  ')
   const price = d.amount ? '¥' + yuan(d.amount) : ''
   const info = !!(price || card.spec || shop.contact || qr)

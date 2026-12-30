@@ -16,7 +16,9 @@
 | --- | --- | --- |
 | ![Tulips poster](docs/images/tulips-preview.png) | ![Croissant poster](docs/images/croissant-preview.png) | ![Handbag poster](docs/images/handbag-preview.png) |
 
-Chenguang helps small shops prepare posts using their own photos. Confirm the product name, pick a tone and review the result. Change layouts, rewrite the caption or save the product for your next post. The website and demo support English and Chinese. The creation app uses Chinese.
+Chenguang helps small shops prepare posts using their own photos. Confirm the product name, pick a tone and review the result. Change layouts, rewrite the caption or save the product for your next post. The website and mobile preview default to Chinese. Choose EN or open the [English demo](https://fsiaonma.github.io/elpis-chenguang/demo/?lang=en).
+
+The Pages demo uses the same Vue app, product library, history and poster renderer as the local mobile build. It uses fixtures for recognition and captions. Enter the name if you use your own photo. Sign-in, feedback and backups are simulated in this browser only. Never use real recovery codes.
 
 ## Quick start
 
@@ -36,7 +38,7 @@ Open the [local mobile app](http://127.0.0.1:9041/) and select a sample. On-devi
 
 ### Make a bakery post
 
-1. In the [bakery demo](https://fsiaonma.github.io/elpis-chenguang/demo/?item=croissant&lang=en), switch between the original and the poster. Edit the last sentence, copy the caption and download a 1200 × 1600 PNG. The demo uses synthetic photos and pre-rendered designs. Edits last only for the current page.
+1. Open the [bakery demo](https://fsiaonma.github.io/elpis-chenguang/demo/?item=croissant&lang=en). Choose **Layout** → **Cover**, edit the caption, then select **Copy and open poster**. Hold the image or choose **Download PNG** for a 1200 × 1600 export.
 2. In the [mobile app](https://seaflow-h5.active-moth-0679.chatgpt.site/), select your photo or use the [sample croissant](docs/images/croissant.jpg). If prompted, choose **仅在本机处理** for local processing. Confirm or type **可颂**. Size and price are optional.
 3. Select **日常分享** (everyday post) and **生成海报和文案** (generate). Under **换版式**, select **封面** (cover). Edit the copy to match your shop.
 4. Tap **复制文案并打开海报** to copy the caption and open the poster. Long-press to save it, then add the image and paste the text in WeChat Moments. You control publication.

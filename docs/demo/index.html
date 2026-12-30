@@ -1,186 +1,30 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-cloud="off">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#110f14" />
-    <title>使用示例 · 呈光 AI</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; worker-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="theme-color" content="#fbf9fc" />
     <meta
       name="description"
-      content="用呈光 AI 把一张商品照做成海报，配上自然的朋友圈文案。查看鲜花、烘焙和箱包的使用示例，在微信里打开即可体验。"
+      content="拍一张商品照片，AI 帮你做海报、写朋友圈。无需安装，打开即用。"
     />
-    <meta property="og:title" content="使用示例 · 呈光 AI" />
-    <meta
-      property="og:image"
-      content="https://fsiaonma.github.io/elpis-chenguang/images/tulips-preview.png"
-    />
-    <link rel="icon" href="../images/light.webp" />
-    <link rel="stylesheet" href="../site/site.css?v=2" />
-    <script defer src="../site/site.js?v=2"></script>
+    <meta property="og:title" content="呈光 AI · 拍张商品照，生成海报和文案" />
+    <meta property="og:description" content="拍一张商品照片，生成海报和朋友圈文案。" />
+    <meta property="og:image" content="https://fsiaonma.github.io/elpis-chenguang/demo/chenguang.jpg" />
+    <title>呈光 AI · 商品海报与朋友圈文案</title>
+    <link rel="icon" href="./light.webp" type="image/webp" />
+    <script type="module" crossorigin src="./assets/index-WIXj_qSv.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/style-BvKOg8xw.css">
   </head>
-  <body data-page="demo">
-    <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
-      <symbol id="forward" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7" /></symbol>
-      <symbol id="open" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14" /></symbol>
-      <symbol id="copy" viewBox="0 0 24 24">
-        <rect x="8" y="8" width="13" height="13" rx="3" />
-        <path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2" />
-      </symbol>
-      <symbol id="download" viewBox="0 0 24 24">
-        <path d="M12 3v12m-5-5 5 5 5-5M3 16v3q0 2 2 2h14q2 0 2-2v-3" />
-      </symbol>
-      <symbol id="shine" viewBox="0 0 24 24">
-        <path d="M10 3Q11 11 19 12Q11 13 10 21Q9 13 1 12Q9 11 10 3Z" fill="currentColor" stroke="none" />
-        <path d="M19 2v6m-3-3h6" />
-      </symbol>
-      <symbol id="git" viewBox="0 0 24 24">
-        <path
-          fill="currentColor"
-          stroke="none"
-          d="M12 .8a11.5 11.5 0 0 0-3.64 22.4c.57.1.78-.25.78-.55v-2.17c-3.2.7-3.88-1.35-3.88-1.35-.52-1.33-1.27-1.68-1.27-1.68-1.04-.71.08-.7.08-.7 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.7 0-1.25.45-2.28 1.18-3.08-.11-.29-.5-1.46.11-3.05 0 0 .96-.3 3.16 1.18a11.2 11.2 0 0 1 5.75 0c2.2-1.49 3.16-1.18 3.16-1.18.61 1.59.22 2.76.11 3.05.74.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.25 5.68.42.36.78 1.06.78 2.14v3.17c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .8Z"
-        />
-      </symbol>
-    </svg>
-    <header class="bar wrap">
-      <a class="brand" href="../"
-        ><img width="40" height="40" src="../images/light.webp" alt="" /><span data-en="Chenguang AI"
-          >呈光 AI</span
-        ><b data-en="呈光">Chenguang</b></a
-      >
-      <nav>
-        <a href="../#guide"><span data-en="Guide">使用指南</span></a
-        ><a href="../demo/" aria-current="page"><span data-en="Examples">使用示例</span></a
-        ><a href="../#faq"><span data-en="FAQ">常见问题</span></a>
-      </nav>
-      <div class="tools">
-        <a class="github" href="https://github.com/fsiaonma/elpis-chenguang" aria-label="GitHub"
-          ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#git" /></svg
-          ><span>GitHub</span></a
-        >
-        <button id="lang" aria-label="Switch to English" title="Switch to English">
-          <span lang="zh-CN">中</span><span aria-hidden="true">/</span><span lang="en">EN</span>
-        </button>
-        <a href="https://seaflow-h5.active-moth-0679.chatgpt.site/" class="start"
-          ><span data-en="Open app">打开呈光</span
-          ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#open" /></svg
-        ></a>
+  <body style="margin: 0">
+    <div id="root">
+      <div style="padding: 25vh 20px; text-align: center; color: #325dba; font: 500 16px sans-serif">
+        正在打开呈光…
+        <p style="font: 14px sans-serif">如长时间未显示，请刷新或用浏览器打开</p>
       </div>
-    </header>
-
-    <main class="wrap demo">
-      <a class="more back" href="../"
-        ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#forward" /></svg
-        ><span data-en="Home">返回首页</span></a
-      >
-      <div class="demo-layout">
-        <section class="canvas">
-          <div class="compare" role="group" aria-label="图片 / Image">
-            <button data-mode="before" aria-pressed="false"><span data-en="Original">原图</span></button
-            ><button data-mode="after" aria-pressed="true"><span data-en="Poster">海报</span></button>
-          </div>
-          <img src="../images/croissant-preview.png" id="poster" width="366" height="489" alt="可颂海报" />
-          <p>
-            <span data-en="Sample image · Switch to Original to compare">合成示例 · 可切换原图与海报</span>
-          </p>
-        </section>
-        <section class="editor">
-          <div class="eyebrow">
-            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#shine" /></svg
-            ><span data-en="Worked example">使用示例</span>
-          </div>
-          <h1 id="demo-title">给可颂做张海报</h1>
-          <div class="switch" role="group" aria-label="商品示例 / Products">
-            <button data-show="0" aria-pressed="false"><span data-en="Flowers">鲜花</span></button
-            ><button data-show="1" aria-pressed="true"><span data-en="Bakery">烘焙</span></button
-            ><button data-show="2" aria-pressed="false"><span data-en="Bags">箱包</span></button>
-          </div>
-          <p id="brief">
-            早上准备开店，想让熟客看到早餐的新搭配。选一张可颂近照，确认品名，选择「日常分享」和「封面」版式。
-          </p>
-          <div class="write">
-            <label for="caption"><span data-en="Caption">朋友圈文案</span></label
-            ><button id="reset"><span data-en="Reset">还原示例</span></button>
-          </div>
-          <textarea rows="4" id="caption" maxlength="600" spellcheck="false">
-吃可颂，我有个小习惯。盘里掉的几片酥皮也要用指尖一点，送进嘴里，再喝最后一口咖啡。</textarea
-          >
-          <div class="actions">
-            <button class="btn main" data-copy>
-              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#copy" /></svg
-              ><span data-en="Copy text">复制文案</span></button
-            ><a
-              class="btn secondary"
-              id="save"
-              download="chenguang-croissant.png"
-              href="../images/croissant.png"
-              ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#download" /></svg
-              ><span data-en="Save poster">下载海报</span></a
-            >
-          </div>
-          <p class="hint">
-            <span
-              data-en="Edit the text above. Posters are pre-generated PNGs. In WeChat, press and hold the poster to save it."
-              >可直接改写上面的示例文案。海报为预先生成的 PNG，微信内可长按海报保存。</span
-            >
-          </p>
-          <a class="more" href="https://seaflow-h5.active-moth-0679.chatgpt.site/"
-            ><span data-en="Create with my own photo">用自己的照片创作</span
-            ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#open" /></svg
-          ></a>
-        </section>
-      </div>
-      <section class="lesson">
-        <h2><span data-en="Make it yours">换成自己的商品</span></h2>
-        <ol>
-          <li>
-            <strong><span data-en="Choose a photo">拍照或选图</span></strong>
-            <p>
-              <span data-en="Open the app and use a clear close-up. Keep faces and receipts out of frame."
-                >打开呈光，让商品占据画面中心。选择清晰的近照，避开人脸和顾客订单。</span
-              >
-            </p>
-          </li>
-          <li>
-            <strong><span data-en="Review and create">核对品名并生成</span></strong>
-            <p>
-              <span
-                data-en="Choose cloud recognition or local processing. Confirm the name, add an optional price and size, then generate."
-                >可授权云端识别，或仅在本机处理。确认名称，按需填写规格、价格，点「生成海报和文案」。</span
-              >
-            </p>
-          </li>
-          <li>
-            <strong><span data-en="Post in Moments">发到朋友圈</span></strong>
-            <p>
-              <span
-                data-en="Check the details. Copy the text, save the image, then select the image in Moments, paste your caption and publish."
-                >读一遍文案，核对商品描述。点「复制文案并打开海报」，长按保存，再去朋友圈选图、粘贴、发布。</span
-              >
-            </p>
-          </li>
-        </ol>
-      </section>
-    </main>
-    <footer>
-      <div class="wrap">
-        <a class="brand" href="../"
-          ><img width="40" height="40" src="../images/light.webp" alt="" /><span data-en="Chenguang AI"
-            >呈光 AI</span
-          ><b data-en="呈光">Chenguang</b></a
-        >
-        <div class="footlinks">
-          <a href="../#guide"><span data-en="Guide">使用指南</span></a
-          ><a href="../demo/" aria-current="page"><span data-en="Examples">使用示例</span></a
-          ><a href="../#faq"><span data-en="FAQ">常见问题</span></a>
-        </div>
-        <a href="https://github.com/fsiaonma/elpis-chenguang"
-          >GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#open" /></svg></a
-        ><a href="https://github.com/fsiaonma/elpis"
-          ><span data-en="Built on Elpis">基于 Elpis 构建</span>
-          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#open" /></svg
-        ></a>
-      </div>
-    </footer>
-    <div id="status" role="status" aria-live="polite"></div>
+    </div>
   </body>
 </html>

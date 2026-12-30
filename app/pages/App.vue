@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { tr, english, localize } from './locale'
+import { asset, demo } from './runtime'
 import { mobile, tabStore } from './platform.ts'
 import { inject, type Component, computed, ref, watch, nextTick, onMounted } from 'vue'
 import {
@@ -70,11 +72,14 @@ const input = ref(tabStore.input ?? ''),
 const mode = computed(() =>
   online.value ? (data.value?.provider === 'local' ? '本机 AI' : '实时模型') : '离线规则',
 )
-const trialUrl = location.origin + '/?via=share'
+const trialUrl = computed(
+  () =>
+    location.origin + (demo ? location.pathname : '/') + (english.value ? '?lang=en&' : '?') + 'via=share',
+)
 const trialInput = ref<HTMLInputElement>()
 async function invite() {
   try {
-    await navigator.clipboard.writeText(trialUrl)
+    await navigator.clipboard.writeText(trialUrl.value)
     toast('已复制试用链接，可粘贴到微信')
   } catch {
     trialInput.value?.focus()
@@ -258,7 +263,7 @@ async function paste() {
 async function copy() {
   if (!plan.value) return
   try {
-    await navigator.clipboard.writeText(plan.value.preview)
+    await navigator.clipboard.writeText(tr(plan.value.preview))
     copied.value = true
     toast('客户报价已复制，可粘贴到微信')
   } catch {
@@ -418,7 +423,7 @@ onMounted(() => window.addEventListener('keydown', windowKey))
   <header v-else class="sf-top">
     <div class="sf-nav">
       <button @click="go('home')" class="sf-logo">
-        <img src="../public/chenguang.webp" alt="" />呈光 AI <em>CHENGUANG</em>
+        <img src="../public/chenguang.webp" alt="" />{{ tr('呈光 AI') }}<em>CHENGUANG</em>
       </button>
       <div class="sf-sections">
         <button
@@ -429,11 +434,13 @@ onMounted(() => window.addEventListener('keydown', windowKey))
           <component :is="icon" />{{ name }}
         </button>
       </div>
-      <button v-if="mobile" class="sf-invite" @click="show('分享呈光')"><Share2 />分享试用</button>
-      <button v-else class="mode" @click="show('工作模式')">
-        <i :class="{ live: online && data?.configured }"></i>{{ mode }}<ChevronDown />
+      <button v-if="mobile" class="sf-invite" @click="show('分享呈光')">
+        <Share2 />{{ tr('分享试用') }}
       </button>
-      <button class="sf-shop" @click="go('shop')" aria-label="店铺信息"><Store /></button>
+      <button v-else class="mode" @click="show('工作模式')">
+        <i :class="{ live: online && data?.configured }"></i>{{ tr(mode) }}<ChevronDown />
+      </button>
+      <button class="sf-shop" @click="go('shop')" :aria-label="tr('店铺信息')"><Store /></button>
     </div>
   </header>
   <Studio
@@ -459,14 +466,15 @@ onMounted(() => window.addEventListener('keydown', windowKey))
   />
   <main v-if="data && active === 'quote'">
     <div class="sf-quotehead">
-      <h2>智能报价</h2>
+      <h2>{{ tr('智能报价') }}</h2>
       <div class="grow"></div>
-      <button class="undo" :disabled="!data.undo || busy" @click="request('undo')"><Undo2 />撤销</button
-      ><button class="new primary" @click="begin"><Plus />新询单</button>
+      <button class="undo" :disabled="!data.undo || busy" @click="request('undo')">
+        <Undo2 />{{ tr('撤销') }}</button
+      ><button class="new primary" @click="begin"><Plus />{{ tr('新询单') }}</button>
     </div>
     <section class="ask">
       <div class="head">
-        <h2><MessageSquareText />客户原话</h2>
+        <h2><MessageSquareText />{{ tr('客户原话') }}</h2>
         <span
           class="demo"
           v-if="
@@ -477,14 +485,20 @@ onMounted(() => window.addEventListener('keydown', windowKey))
               ),
             )
           "
-          >{{ s.synthetic ? '合成样例' : '含示例批次' }}</span
+          >{{ tr(s.synthetic ? '合成样例' : '含示例批次') }}</span
         >
         <div class="grow"></div>
-        <button v-if="s.synthetic" class="quiet" @click="request('demo')"><RefreshCw />体验样例</button>
-        <button class="quiet" @click="show('询单记录')"><History />记录 {{ s.messages.length }}</button>
+        <button v-if="s.synthetic" class="quiet" @click="request('demo')">
+          <RefreshCw />{{ tr('体验样例') }}
+        </button>
+        <button class="quiet" @click="show('询单记录')">
+          <History />{{ tr('记录') }}{{ s.messages.length }}
+        </button>
       </div>
-      <p v-if="!s.messages.length && q.qty" class="quote">已恢复上次的报价条件，客户原话未保存。</p>
-      <div v-if="s.messages.length" class="quote" @click="show('询单记录')">{{ s.messages.at(-1) }}</div>
+      <p v-if="!s.messages.length && q.qty" class="quote">
+        {{ tr('已恢复上次的报价条件，客户原话未保存。') }}
+      </p>
+      <div v-if="s.messages.length" class="quote" @click="show('询单记录')">{{ tr(s.messages.at(-1)) }}</div>
       <div class="entry" :class="{ focus: inputActive }">
         <textarea
           ref="box"
@@ -493,19 +507,21 @@ onMounted(() => window.addEventListener('keydown', windowKey))
           @focus="inputActive = true"
           @blur="inputActive = false"
           :placeholder="
-            s.messages.length
-              ? '追加客户要求，保留其他条件…'
-              : '粘贴微信询单，例如：走亲戚，来六份，每份两百块，要干贝，别放虾皮'
+            tr(
+              s.messages.length
+                ? '追加客户要求，保留其他条件…'
+                : '粘贴微信询单，例如：走亲戚，来六份，每份两百块，要干贝，别放虾皮',
+            )
           "
           @keydown.ctrl.enter="ask()"
           @keydown.meta.enter="ask()"
         ></textarea>
-        <button class="paste quiet" @click="paste" aria-label="粘贴">
-          <ClipboardPaste /><span>粘贴</span>
+        <button class="paste quiet" @click="paste" :aria-label="tr('粘贴')">
+          <ClipboardPaste /><span>{{ tr('粘贴') }}</span>
         </button>
         <button :disabled="busy" class="primary" @click="ask()">
           <LoaderCircle v-if="busy" class="spin" /><Sparkles v-else />{{
-            busy ? '核算中' : s.messages.length ? '重新配货' : '开始配货'
+            tr(busy ? '核算中' : s.messages.length ? '重新配货' : '开始配货')
           }}
         </button>
       </div>
@@ -515,7 +531,7 @@ onMounted(() => window.addEventListener('keydown', windowKey))
             v-for="v in summary"
             :key="v"
             :class="{ red: v.startsWith('不含'), green: v.startsWith('必选') }"
-            >{{ v }}</span
+            >{{ tr(v) }}</span
           ></template
         >
         <button
@@ -523,12 +539,12 @@ onMounted(() => window.addEventListener('keydown', windowKey))
           v-if="s.synthetic && q.qty === 20 && q.need?.includes('干贝') && !q.weights?.['干贝']"
           @click="ask(follow)"
         >
-          试试「干贝加到 150 克」<ArrowRight />
+          {{ tr('试试「干贝加到 150 克」') }}<ArrowRight />
         </button>
       </div>
     </section>
     <div v-if="err && !modal" class="error" role="alert">
-      <TriangleAlert />{{ err
+      <TriangleAlert />{{ tr(err)
       }}<button
         @click="
           () => {
@@ -538,58 +554,61 @@ onMounted(() => window.addEventListener('keydown', windowKey))
         "
         v-if="online"
       >
-        离线重试</button
+        {{ tr('离线重试') }}</button
       ><button @click="err = ''"><X /></button>
     </div>
     <div class="grid">
       <section class="stock">
         <div class="head">
-          <h2><Boxes />可用批次</h2>
+          <h2><Boxes />{{ tr('可用批次') }}</h2>
           <small>{{ s.lots.length }}</small>
           <div class="grow"></div>
-          <button class="text" @click="show('录入批次')"><Plus />录入</button>
+          <button class="text" @click="show('录入批次')"><Plus />{{ tr('录入') }}</button>
         </div>
         <div class="filter">
           <button v-for="f in ['全部', '散装', '整包']" :class="{ active: filter === f }" @click="filter = f">
-            {{ f }}
+            {{ tr(f) }}
           </button>
           <div class="grow"></div>
-          <button @click="inventory()" class="quiet">管理<ChevronRight /></button>
+          <button @click="inventory()" class="quiet">{{ tr('管理') }}<ChevronRight /></button>
         </div>
         <button v-for="l in shown" :key="l.id" class="lot" @click="detail(l)" :class="{ muted: banned(l) }">
-          <img v-if="known(l)" :src="'/art/' + l.name + '.svg'" alt="" /><Package
+          <img v-if="known(l)" :src="asset('/art/') + l.name + '.svg'" alt="" /><Package
             v-else
             class="placeholder"
           />
           <div>
-            <b>{{ l.name }}</b
-            ><span class="lot-tag" v-if="banned(l)">禁选</span
+            <b>{{ tr(l.name) }}</b
+            ><span class="lot-tag" v-if="banned(l)">{{ tr('禁选') }}</span
             ><Check v-else-if="inPlan(l)" class="included" />
-            <p>{{ l.grade || '等级未填' }} · {{ l.id }}</p>
+            <p>{{ tr(l.grade || '等级未填') }} · {{ l.id }}</p>
           </div>
           <div class="grow"></div>
           <div class="right">
-            <b>{{ weight(l.stock) }}</b>
-            <p>{{ money(l.cost) }}/{{ l.unit }}</p>
+            <b>{{ tr(weight(l.stock)) }}</b>
+            <p>{{ tr(money(l.cost)) }}/{{ tr(l.unit) }}</p>
           </div>
         </button>
-        <p v-if="!shown.length" class="empty">暂无批次，请录入或切换分类。</p>
+        <p v-if="!shown.length" class="empty">{{ tr('暂无批次，请录入或切换分类。') }}</p>
         <button v-if="s.synthetic" class="sample" @click="request('sampleStock')">
-          <RefreshCw />切换干贝至 {{ s.lots[0].stock === 3000 ? '2999' : '3000' }} 克
+          <RefreshCw />{{ tr('切换干贝至') }}{{ tr(s.lots[0].stock === 3000 ? '2999' : '3000')
+          }}{{ tr('克') }}
         </button>
       </section>
       <section class="center">
         <div class="head">
-          <h2><PackageOpen />礼盒搭配</h2>
+          <h2><PackageOpen />{{ tr('礼盒搭配') }}</h2>
           <div class="grow"></div>
           <button
             v-if="s.skip.length || Object.keys(s.pins).length"
             class="text"
             @click="request('resetPins')"
           >
-            解除锁定与换货
+            {{ tr('解除锁定与换货') }}
           </button>
-          <small v-else-if="plan">每盒 {{ totalG }} g · {{ plan.lines.length }} 样</small>
+          <small v-else-if="plan"
+            >{{ tr('每盒') }}{{ tr(totalG) }} g · {{ plan.lines.length }}{{ tr('样') }}</small
+          >
         </div>
         <template v-if="plan && calc">
           <div class="tabs">
@@ -603,18 +622,18 @@ onMounted(() => window.addEventListener('keydown', windowKey))
                 }
               "
             >
-              <span>{{ i ? 'B' : 'A' }}</span
-              >{{ i ? '利润优先' : '丰盛优选'
-              }}<small>{{ p.lines.length }} 样 · {{ p.calc.margin.toFixed(1) }}%</small>
+              <span>{{ tr(i ? 'B' : 'A') }}</span
+              >{{ tr(i ? '利润优先' : '丰盛优选')
+              }}<small>{{ p.lines.length }}{{ tr('样 ·') }}{{ tr(p.calc.margin.toFixed(1)) }}%</small>
             </button>
           </div>
-          <div class="change" v-if="s.change && !tab">{{ s.change }}</div>
+          <div class="change" v-if="s.change && !tab">{{ tr(s.change) }}</div>
           <div class="tray">
             <div v-for="l in plan.lines" :key="l.id" class="portion">
               <div class="ticket">
                 <span>{{ l.id }}</span
                 ><button
-                  :aria-label="(s.pins[l.id] ? '解锁' : '锁定') + l.name"
+                  :aria-label="tr((s.pins[l.id] ? '解锁' : '锁定') + l.name)"
                   :class="{ pinned: s.pins[l.id] }"
                   @click="pin(l)"
                 >
@@ -622,18 +641,18 @@ onMounted(() => window.addEventListener('keydown', windowKey))
                 </button>
               </div>
               <button class="pic" @click="detail(l)">
-                <img v-if="known(l)" :src="'/art/' + l.name + '.svg'" alt="" /><Package
+                <img v-if="known(l)" :src="asset('/art/') + l.name + '.svg'" alt="" /><Package
                   v-else
                   class="placeholder"
                 />
               </button>
               <div class="caption">
                 <button @click="detail(l)">
-                  <b>{{ l.name }}</b
-                  ><span>{{ l.g }} g</span></button
+                  <b>{{ tr(l.name) }}</b
+                  ><span>{{ tr(l.g) }} g</span></button
                 ><button
                   class="swap"
-                  :aria-label="'替换' + l.name"
+                  :aria-label="tr('替换' + l.name)"
                   @click="swap(l)"
                   :disabled="!!s.pins[l.id]"
                 >
@@ -645,34 +664,34 @@ onMounted(() => window.addEventListener('keydown', windowKey))
           <div class="evidence">
             <ShieldCheck />
             <div>
-              <b>{{ q.qty }} 盒可配齐</b>
-              <p>{{ diff }}</p>
+              <b>{{ tr(q.qty) }}{{ tr('盒可配齐') }}</b>
+              <p>{{ tr(diff) }}</p>
             </div>
             <div class="grow"></div>
-            <button class="quiet" @click="show('库存核验')">核验明细<ChevronRight /></button>
+            <button class="quiet" @click="show('库存核验')">{{ tr('核验明细') }}<ChevronRight /></button>
           </div>
         </template>
         <div v-else class="blank">
           <PackageOpen />
-          <h3>{{ s.messages.length ? '当前要求无法配齐' : '等待客户询单' }}</h3>
-          <p>{{ data.reason }}</p>
+          <h3>{{ tr(s.messages.length ? '当前要求无法配齐' : '等待客户询单') }}</h3>
+          <p>{{ tr(data.reason) }}</p>
           <button class="outline" v-for="fix in data.alternatives" @click="ask(fix)">
-            同意{{ fix }}，重新试算</button
-          ><button class="outline" @click="box?.focus()">补充或修改要求</button
-          ><button v-if="data.undo" class="text" @click="request('undo')">撤销上一步</button>
+            {{ tr('同意') }}{{ tr(fix) }}{{ tr('，重新试算') }}</button
+          ><button class="outline" @click="box?.focus()">{{ tr('补充或修改要求') }}</button
+          ><button v-if="data.undo" class="text" @click="request('undo')">{{ tr('撤销上一步') }}</button>
         </div>
       </section>
       <div class="bill">
         <section>
           <div class="head">
-            <h2><ReceiptText />商家核价</h2>
+            <h2><ReceiptText />{{ tr('商家核价') }}</h2>
             <div class="grow"></div>
-            <button class="quiet" @click="settings"><SlidersHorizontal />设置</button>
+            <button class="quiet" @click="settings"><SlidersHorizontal />{{ tr('设置') }}</button>
           </div>
           <div class="selects">
             <label v-for="k in ['channel', 'pack'] as const"
-              >{{ c[k] }}<ChevronDown /><select
-                :aria-label="k === 'channel' ? '销售渠道' : '包装'"
+              >{{ tr(c[k]) }}<ChevronDown /><select
+                :aria-label="tr(k === 'channel' ? '销售渠道' : '包装')"
                 :value="(k === 'channel' ? channels : packs).findIndex((x) => x[0] === c[k])"
                 @change="
                   option(k, +($event.target as HTMLSelectElement).value)
@@ -681,94 +700,108 @@ onMounted(() => window.addEventListener('keydown', windowKey))
                   )
                 "
               >
-                <option v-for="(v, i) in k === 'channel' ? channels : packs" :value="i">{{ v[0] }}</option>
-                <option value="-1">自定义…</option>
+                <option v-for="(v, i) in k === 'channel' ? channels : packs" :value="i">
+                  {{ tr(v[0]) }}
+                </option>
+                <option value="-1">{{ tr('自定义…') }}</option>
               </select></label
             >
           </div>
           <template v-if="calc">
             <div class="sale">
               <div>
-                <small>单盒报价 · {{ q.delivery || '含运' }}</small
-                ><button @click="settings">{{ money(calc.total / q.qty!) }}<Pencil /></button>
+                <small>{{ tr('单盒报价 ·') }}{{ tr(q.delivery || '含运') }}</small
+                ><button @click="settings">{{ tr(money(calc.total / q.qty!)) }}<Pencil /></button>
               </div>
               <div class="right">
-                <small>{{ q.qty }} 盒合计</small><b>{{ money(calc.total) }}</b>
+                <small>{{ tr(q.qty) }}{{ tr('盒合计') }}</small
+                ><b>{{ tr(money(calc.total)) }}</b>
               </div>
             </div>
             <div class="fees">
               <div>
-                原料成本 <b>{{ money(calc.goods) }}</b>
+                {{ tr('原料成本') }}<b>{{ tr(money(calc.goods)) }}</b>
               </div>
               <div>
-                包装费 · {{ money(c.box) }}/盒 <b>{{ money(calc.box) }}</b>
+                {{ tr('包装费 ·') }}{{ tr(money(c.box)) }}{{ tr('/盒') }}<b>{{ tr(money(calc.box)) }}</b>
               </div>
               <div>
-                整单运费 <b>{{ money(calc.shipping) }}</b>
+                {{ tr('整单运费') }}<b>{{ tr(money(calc.shipping)) }}</b>
               </div>
               <div>
-                渠道佣金 · {{ c.fee }}% <b>{{ money(calc.fee) }}</b>
+                {{ tr('渠道佣金 ·') }}{{ tr(c.fee) }}% <b>{{ tr(money(calc.fee)) }}</b>
               </div>
             </div>
             <button class="profit" @click="show('核算说明')">
               <div>
-                贡献利润 <Info /><b>{{ money(calc.profit) }}</b>
+                {{ tr('贡献利润') }}<Info /><b>{{ tr(money(calc.profit)) }}</b>
               </div>
               <div class="right">
-                贡献利润率<b>{{ calc.margin.toFixed(2) }}%</b>
+                {{ tr('贡献利润率') }}<b>{{ tr(calc.margin.toFixed(2)) }}%</b>
               </div>
             </button>
           </template>
-          <p v-else class="empty">配齐并达到目标利润率后显示核算</p>
+          <p v-else class="empty">{{ tr('配齐并达到目标利润率后显示核算') }}</p>
         </section>
         <section class="preview" ref="preview">
           <div class="head">
-            <h2><ClipboardPenLine />对客预览</h2>
+            <h2><ClipboardPenLine />{{ tr('对客预览') }}</h2>
             <div class="grow"></div>
-            <span class="safe"><ShieldCheck />已脱敏</span>
+            <span class="safe"><ShieldCheck />{{ tr('已脱敏') }}</span>
           </div>
           <button v-if="plan" class="text" style="margin-top: 10px" @click="carry">
-            <Sparkles />用此报价做海报
+            <Sparkles />{{ tr('用此报价做海报') }}
           </button>
-          <p v-if="plan" class="customer">{{ plan.preview }}</p>
-          <p v-else class="empty">暂无可用报价</p>
+          <p v-if="plan" class="customer">{{ tr(plan.preview) }}</p>
+          <p v-else class="empty">{{ tr('暂无可用报价') }}</p>
           <button class="primary copy" :disabled="!plan || busy" @click="copy">
-            <Check v-if="copied" /><Copy v-else />{{ copied ? '已复制报价' : '复制客户报价' }}
+            <Check v-if="copied" /><Copy v-else />{{ tr(copied ? '已复制报价' : '复制客户报价') }}
           </button>
         </section>
       </div>
     </div>
-    <footer>试算不扣库存 · 商品为示意图 · 仅复制，不自动发送</footer>
+    <footer>{{ tr('试算不扣库存 · 商品为示意图 · 仅复制，不自动发送') }}</footer>
     <div v-if="plan && calc" class="mobilebar">
-      <b>{{ money(calc.total / q.qty!) }}<small> / 盒</small></b
-      ><button class="text" @click="preview?.scrollIntoView({ behavior: 'smooth' })">核价</button
-      ><button class="primary" @click="copy"><Copy />{{ copied ? '已复制' : '复制报价' }}</button>
+      <b
+        >{{ tr(money(calc.total / q.qty!)) }}<small>{{ tr('/ 盒') }}</small></b
+      ><button class="text" @click="preview?.scrollIntoView({ behavior: 'smooth' })">{{ tr('核价') }}</button
+      ><button class="primary" @click="copy"><Copy />{{ tr(copied ? '已复制' : '复制报价') }}</button>
     </div>
   </main>
   <div v-else-if="!data" class="blank">
-    {{ err || '正在打开配货台…' }}<button class="outline" v-if="err" @click="request('open')">重试</button>
+    {{ tr(err || '正在打开配货台…')
+    }}<button class="outline" v-if="err" @click="request('open')">{{ tr('重试') }}</button>
   </div>
-  <div v-if="note" class="toast" role="status">{{ note }}</div>
+  <div v-if="note" class="toast" role="status">{{ tr(note) }}</div>
   <div v-if="modal && data" class="back" @click.self="close">
-    <section class="dialog" role="dialog" aria-modal="true" :aria-label="modal">
+    <section class="dialog" role="dialog" aria-modal="true" :aria-label="tr(modal)">
       <div class="head">
-        <h2>{{ modal }}</h2>
+        <h2>{{ tr(modal) }}</h2>
         <div class="grow"></div>
-        <button @click="close" aria-label="关闭"><X /></button>
+        <button @click="close" :aria-label="tr('关闭')"><X /></button>
       </div>
       <div v-if="mobile && modal === '分享呈光'" class="stack invite-content">
-        <img :src="'/via-share.png'" alt="呈光试用二维码" width="174" height="174" />
-        <b>长按二维码保存，或复制试用链接</b>
+        <img :src="asset('/via-share.png')" :alt="tr('呈光试用二维码')" width="174" height="174" />
+        <b>{{ tr('长按二维码保存，或复制试用链接') }}</b>
         <input
           readonly
           ref="trialInput"
-          aria-label="试用链接"
+          :aria-label="tr('试用链接')"
           :value="trialUrl"
           @click="trialInput?.select()"
         />
-        <button class="primary" @click="invite"><Copy />复制试用链接</button>
+        <button class="primary" @click="invite"><Copy />{{ tr('复制试用链接') }}</button>
         <p>
-          分享链接只标记商家转介绍渠道，不带照片、店铺或报价。商品和作品默认保存在当前浏览器，开启同步后会备份到账号。若开启云端创作，只有在你同意后才会将商品缩略图、标准品名和文案偏好交给智谱处理。
+          {{
+            demo
+              ? localize(
+                  '此链接只分享演示入口，不包含照片、店铺或报价。',
+                  'Only the demo URL is shared. It contains no photos, shop data or quotes.',
+                )
+              : tr(
+                  '分享链接只标记商家转介绍渠道，不带照片、店铺或报价。商品和作品默认保存在当前浏览器，开启同步后会备份到账号。若开启云端创作，只有在你同意后才会将商品缩略图、标准品名和文案偏好交给智谱处理。',
+                )
+          }}
         </p>
       </div>
       <div v-if="modal === '工作模式'" class="stack">
@@ -782,7 +815,7 @@ onMounted(() => window.addEventListener('keydown', windowKey))
             }
           "
         >
-          离线规则 <small>本地确定性解析，仅支持明确句式</small>
+          {{ tr('离线规则') }}<small>{{ tr('本地确定性解析，仅支持明确句式') }}</small>
         </button>
         <button
           class="choice"
@@ -794,21 +827,25 @@ onMounted(() => window.addEventListener('keydown', windowKey))
             }
           "
         >
-          {{ data.provider === 'local' ? '本机 AI · Qwen 1.5B' : '实时模型' }} ·
-          {{ data.configured ? '已配置' : '尚未配置'
+          {{ tr(data.provider === 'local' ? '本机 AI · Qwen 1.5B' : '实时模型') }} ·
+          {{ tr(data.configured ? '已配置' : '尚未配置')
           }}<small>{{
-            data.provider === 'local'
-              ? '模型在本机运行，文本与照片不会上传'
-              : '开启后询单、货单或营销主题会交给所配的云服务'
+            tr(
+              data.provider === 'local'
+                ? '模型在本机运行，文本与照片不会上传'
+                : '开启后询单、货单或营销主题会交给所配的云服务',
+            )
           }}</small>
         </button>
-        <p>商品、核价设置和作品保存在当前浏览器。客户原话仅保留在临时会话中。请复核 AI 生成的内容。</p>
+        <p>
+          {{ tr('商品、核价设置和作品保存在当前浏览器。客户原话仅保留在临时会话中。请复核 AI 生成的内容。') }}
+        </p>
       </div>
       <div v-if="modal === '询单记录'" class="stack">
-        <p v-if="!s.messages.length">暂无记录</p>
+        <p v-if="!s.messages.length">{{ tr('暂无记录') }}</p>
         <article v-for="(m, i) in s.messages">
-          <small>{{ i ? '追加要求' : '客户原话' }}</small>
-          <p>{{ m }}</p>
+          <small>{{ tr(i ? '追加要求' : '客户原话') }}</small>
+          <p>{{ tr(m) }}</p>
         </article>
         <button
           class="primary"
@@ -819,82 +856,95 @@ onMounted(() => window.addEventListener('keydown', windowKey))
             }
           "
         >
-          继续补充
+          {{ tr('继续补充') }}
         </button>
       </div>
       <div v-if="modal === '核算说明' && calc" class="stack">
-        <p>贡献利润 = 整单销售额 − 原料 − 包装 − 运费 − 渠道佣金。利润率按利润除以销售额计算。</p>
+        <p>{{ tr('贡献利润 = 整单销售额 − 原料 − 包装 − 运费 − 渠道佣金。利润率按利润除以销售额计算。') }}</p>
         <p>
-          {{ money(calc.profit) }} ÷ {{ money(calc.total) }} = {{ calc.margin.toFixed(2) }}%，满足最低
-          {{ Math.max(q.target || 0, c.target) }}%。
+          {{ tr(money(calc.profit)) }} ÷ {{ tr(money(calc.total)) }} = {{ tr(calc.margin.toFixed(2))
+          }}{{ tr('%，满足最低') }}{{ tr(Math.max(q.target || 0, c.target)) }}%。
         </p>
         <p>
-          原料按整单分批取整到分。包装按盒，运费按单，自提免运，佣金按整单四舍五入到分。报价默认取单盒预算，可下调。
+          {{
+            tr(
+              '原料按整单分批取整到分。包装按盒，运费按单，自提免运，佣金按整单四舍五入到分。报价默认取单盒预算，可下调。',
+            )
+          }}
         </p>
       </div>
       <div v-if="modal === '库存核验' && plan" class="stack">
         <article v-for="l in plan.lines">
-          <b>{{ l.name }} · {{ l.id }}</b>
-          <p>{{ l.g }} 克 × {{ q.qty }} 盒 = {{ l.g * q.qty! }} 克 / 可售 {{ l.stock }} 克</p>
+          <b>{{ tr(l.name) }} · {{ l.id }}</b>
+          <p>
+            {{ tr(l.g) }}{{ tr('克 ×') }}{{ tr(q.qty) }}{{ tr('盒 =') }}{{ tr(l.g * q.qty!)
+            }}{{ tr('克 / 可售') }}{{ tr(l.stock) }}{{ tr('克') }}
+          </p>
           <small
-            >{{ l.fixed ? '整包' : '散装' }} · {{ l.step }} 克 × {{ l.g / l.step }} 份/盒，试算余
-            {{ l.stock - l.g * q.qty! }} 克</small
+            >{{ tr(l.fixed ? '整包' : '散装') }} · {{ tr(l.step) }}{{ tr('克 ×') }}{{ tr(l.g / l.step)
+            }}{{ tr('份/盒，试算余') }}{{ tr(l.stock - l.g * q.qty!) }}{{ tr('克') }}</small
           >
         </article>
-        <p>同品不跨批拼配，试算不会扣库。丰盛优选优先丰富品类与份量，利润优先在满足要求下压低成本。</p>
+        <p>
+          {{ tr('同品不跨批拼配，试算不会扣库。丰盛优选优先丰富品类与份量，利润优先在满足要求下压低成本。') }}
+        </p>
       </div>
-      <textarea v-if="modal === '对客预览'" readonly rows="6" :value="plan?.preview"></textarea>
+      <textarea v-if="modal === '对客预览'" readonly rows="6" :value="tr(plan?.preview)"></textarea>
       <div v-if="modal === '批次详情' && chosen" class="stack">
         <h3>{{ chosen.name }} · {{ chosen.id }}</h3>
         <p>
-          {{ chosen.fixed ? '固定包装' : '散装分装' }} · {{ chosen.step }} 克/份 · {{ money(chosen.cost) }}/{{
-            chosen.unit
-          }}
-          · 可售 {{ chosen.stock }} 克
+          {{ tr(chosen.fixed ? '固定包装' : '散装分装') }} · {{ tr(chosen.step) }}{{ tr('克/份 ·')
+          }}{{ tr(money(chosen.cost)) }}/{{ tr(chosen.unit) }}{{ tr('· 可售') }}{{ tr(chosen.stock)
+          }}{{ tr('克') }}
         </p>
         <div class="facts">
-          <span v-for="[k, v] in details(chosen)">{{ k }}　{{ v || '未提供' }}</span>
+          <span v-for="[k, v] in details(chosen)">{{ tr(k) }}　{{ tr(v || '未提供') }}</span>
         </div>
         <label
-          >每盒克数<input type="number" v-model.number="grams" :step="chosen.step" :min="chosen.step"
+          >{{ tr('每盒克数')
+          }}<input type="number" v-model.number="grams" :step="chosen.step" :min="chosen.step"
         /></label>
         <p v-if="q.qty">
-          需 {{ grams * q.qty }} 克 · 按当前克数最多 {{ Math.floor(chosen.stock / grams) || 0 }} 盒
+          {{ tr('需') }}{{ tr(grams * q.qty) }}{{ tr('克 · 按当前克数最多')
+          }}{{ tr(Math.floor(chosen.stock / grams) || 0) }}{{ tr('盒') }}
         </p>
         <button
           class="primary"
           :disabled="busy || !grams || banned(chosen)"
           @click="request('lock', { id: chosen.id, g: grams })"
         >
-          <LockKeyhole />{{ banned(chosen) ? '客户禁选' : '锁入礼盒并重算' }}
+          <LockKeyhole />{{ tr(banned(chosen) ? '客户禁选' : '锁入礼盒并重算') }}
         </button>
         <button class="text" @click="inventory(s.lots.findIndex((l) => l.id === chosen!.id))">
-          编辑批次
+          {{ tr('编辑批次') }}
         </button>
       </div>
       <div v-if="modal === '局部换货' && replacement" class="stack">
-        <p>替换 {{ replacement.name }} · {{ replacement.id }}，新批次将锁定，其他未锁定项重新试算。</p>
+        <p>
+          {{ tr('替换') }}{{ replacement.name }} · {{ replacement.id
+          }}{{ tr('，新批次将锁定，其他未锁定项重新试算。') }}
+        </p>
         <p v-if="!alternate.length">
-          没有符合要求的其他批次。必选商品只能换同品批次，可先修改客户要求或录入新批次。
+          {{ tr('没有符合要求的其他批次。必选商品只能换同品批次，可先修改客户要求或录入新批次。') }}
         </p>
         <button
           class="choice"
           v-for="l in alternate"
           @click="request('swap', { id: l.id, other: replacement.id, g: q.weights?.[l.name] || l.step })"
         >
-          {{ l.name }} {{ l.id }}<small>{{ l.step }} 克/份 · 可售 {{ weight(l.stock) }}</small>
+          {{ tr(l.name) }} {{ l.id
+          }}<small>{{ tr(l.step) }}{{ tr('克/份 · 可售') }}{{ tr(weight(l.stock)) }}</small>
         </button>
       </div>
       <div v-if="modal === '录入批次'" class="stack">
         <p>
-          {{ mode }} · 每行一批，注明包装、净重、价格单位和可售量。解析后需确认。{{
-            s.synthetic ? '确认入库将替换合成库存。' : ''
-          }}
+          {{ tr(mode) }}{{ tr('· 每行一批，注明包装、净重、价格单位和可售量。解析后需确认。')
+          }}{{ tr(s.synthetic ? '确认入库将替换合成库存。' : '') }}
         </p>
-        <textarea rows="6" v-model="raw" :placeholder="stockExample"></textarea
-        ><button class="text" @click="raw = stockExample">填入示例</button
+        <textarea rows="6" v-model="raw" :placeholder="tr(stockExample)"></textarea
+        ><button class="text" @click="raw = stockExample">{{ tr('填入示例') }}</button
         ><button class="primary" :disabled="busy || !raw.trim()" @click="parse">
-          {{ busy ? '解析中…' : '解析货单' }}</button
+          {{ tr(busy ? '解析中…' : '解析货单') }}</button
         ><button
           class="outline"
           @click="
@@ -904,7 +954,7 @@ onMounted(() => window.addEventListener('keydown', windowKey))
             }
           "
         >
-          手动录入
+          {{ tr('手动录入') }}
         </button>
       </div>
       <div v-if="modal === '批次管理'" class="stack">
@@ -913,26 +963,30 @@ onMounted(() => window.addEventListener('keydown', windowKey))
           class="text"
           @click="clearDraft"
         >
-          清空草稿，改录自己的批次
+          {{ tr('清空草稿，改录自己的批次') }}
         </button>
         <div class="batchtabs">
           <button v-for="(l, i) in draft" :class="{ active: idx === i }" @click="idx = i">
-            {{ l.id || '新批次' }}{{ checkLot(l).length ? ' !' : '' }}</button
+            {{ tr(l.id || '新批次') }}{{ tr(checkLot(l).length ? ' !' : '') }}</button
           ><button @click="add"><Plus /></button>
         </div>
         <template v-if="row">
-          <p v-if="checkLot(row).length" class="warn">{{ checkLot(row).join('，') }}</p>
+          <p v-if="checkLot(row).length" class="warn">{{ tr(checkLot(row).join('，')) }}</p>
           <div class="fields">
-            <label>品名<input v-model.trim="row.name" /></label
-            ><label>批号<input v-model.trim="row.id" placeholder="字母、数字与短横线" /></label>
+            <label>{{ tr('品名') }}<input v-model.trim="row.name" /></label
+            ><label
+              >{{ tr('批号') }}<input v-model.trim="row.id" :placeholder="tr('字母、数字与短横线')"
+            /></label>
             <label
-              >包装方式<select v-model="row.fixed">
-                <option :value="false">散装分装</option>
-                <option :value="true">固定整包</option>
+              >{{ tr('包装方式')
+              }}<select v-model="row.fixed">
+                <option :value="false">{{ tr('散装分装') }}</option>
+                <option :value="true">{{ tr('固定整包') }}</option>
               </select></label
             >
             <label
-              >{{ row.fixed ? '每包净重' : '分装步长' }}（克）<input
+              >{{ tr(row.fixed ? '每包净重' : '分装步长') }}{{ tr('（克）')
+              }}<input
                 type="number"
                 v-model.number="row.step"
                 @input="
@@ -943,59 +997,66 @@ onMounted(() => window.addEventListener('keydown', windowKey))
                 "
             /></label>
             <label
-              >进价（元）<input
+              >{{ tr('进价（元）')
+              }}<input
                 type="number"
                 :value="row.cost / 100"
                 @change="row.cost = Math.round(+($event.target as HTMLInputElement).value * 100)"
             /></label>
             <label
-              >计价单位<select v-model="row.unit" @change="sync(row)">
-                <option v-for="u in ['市斤', '公斤', '包', '克']" :value="u">元/{{ u }}</option>
+              >{{ tr('计价单位')
+              }}<select v-model="row.unit" @change="sync(row)">
+                <option v-for="u in ['市斤', '公斤', '包', '克']" :value="u">
+                  {{ tr('元/') }}{{ tr(u) }}
+                </option>
               </select></label
             >
-            <label>可售总重（克）<input type="number" v-model.number="row.stock" /></label>
+            <label>{{ tr('可售总重（克）') }}<input type="number" v-model.number="row.stock" /></label>
             <label v-for="(name, k) in metaFields"
-              >{{ name }}<input v-model.trim="row[k]" placeholder="未提供"
+              >{{ name }}<input v-model.trim="row[k]" :placeholder="tr('未提供')"
             /></label>
           </div>
-          <button class="text danger" @click="remove"><Trash2 />移除此批</button>
+          <button class="text danger" @click="remove"><Trash2 />{{ tr('移除此批') }}</button>
         </template>
         <p>
-          共 {{ draft.length }} 批，最多 16 批。市斤为 500 克，公斤为 1000 克。请逐批确认，合成样例可移除。
+          {{ tr('共') }}{{ draft.length
+          }}{{ tr('批，最多 16 批。市斤为 500 克，公斤为 1000 克。请逐批确认，合成样例可移除。') }}
         </p>
-        <button class="primary" @click="saveLots" :disabled="busy">确认入库并重算</button>
+        <button class="primary" @click="saveLots" :disabled="busy">{{ tr('确认入库并重算') }}</button>
       </div>
       <form v-if="modal === '核价设置' && cfg" class="stack" @submit.prevent="saveSettings">
         <div class="fields">
           <label
-            >单盒售价（元）<input
-              v-model.number="sale"
-              type="number"
-              min=".01"
-              step=".01"
-              placeholder="取预算上限"
-          /></label>
-          <label>起订量（盒）<input v-model.number="cfg.moq" type="number" min="1" required /></label>
-          <label>销售渠道<input v-model="cfg.channel" required /></label
-          ><label
-            >佣金（%）<input type="number" v-model.number="cfg.fee" step=".01" min="0" max="100" required
-          /></label>
-          <label>对客包装名称<input v-model="cfg.pack" required /></label
-          ><label
-            >每盒包装（元）<input type="number" v-model.number="costBox" step=".01" min="0" required
+            >{{ tr('单盒售价（元）')
+            }}<input v-model.number="sale" type="number" min=".01" step=".01" :placeholder="tr('取预算上限')"
           /></label>
           <label
-            >整单运费（元）<input type="number" v-model.number="freight" step=".01" min="0" required
+            >{{ tr('起订量（盒）') }}<input v-model.number="cfg.moq" type="number" min="1" required
+          /></label>
+          <label>{{ tr('销售渠道') }}<input v-model="cfg.channel" required /></label
+          ><label
+            >{{ tr('佣金（%）')
+            }}<input type="number" v-model.number="cfg.fee" step=".01" min="0" max="100" required
+          /></label>
+          <label>{{ tr('对客包装名称') }}<input v-model="cfg.pack" required /></label
+          ><label
+            >{{ tr('每盒包装（元）')
+            }}<input type="number" v-model.number="costBox" step=".01" min="0" required
           /></label>
           <label
-            >目标贡献利润率（%）<input type="number" v-model.number="cfg.target" min="0" max="100" required
+            >{{ tr('整单运费（元）')
+            }}<input type="number" v-model.number="freight" step=".01" min="0" required
+          /></label>
+          <label
+            >{{ tr('目标贡献利润率（%）')
+            }}<input type="number" v-model.number="cfg.target" min="0" max="100" required
           /></label>
         </div>
-        <p>利润率取询单与设置中更高的门槛。自提时运费按零计，包装名称会出现在对客报价中。</p>
-        <button class="primary" :disabled="busy">保存并重算</button>
+        <p>{{ tr('利润率取询单与设置中更高的门槛。自提时运费按零计，包装名称会出现在对客报价中。') }}</p>
+        <button class="primary" :disabled="busy">{{ tr('保存并重算') }}</button>
       </form>
       <div v-if="err" class="error" role="alert">
-        {{ err
+        {{ tr(err)
         }}<button
           v-if="online"
           @click="
@@ -1005,7 +1066,7 @@ onMounted(() => window.addEventListener('keydown', windowKey))
             }
           "
         >
-          切换离线规则
+          {{ tr('切换离线规则') }}
         </button>
       </div>
     </section>

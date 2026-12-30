@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { demo } from '../app/pages/runtime'
+import { tr, localize } from '../app/pages/locale'
 import { ref } from 'vue'
 import { MessageCircle, Check } from 'lucide-vue-next'
 import { waiting, retrySteps, visitor, trial, status, message, vote, sync, enableStats } from './trial'
@@ -40,7 +42,7 @@ const ratings = [
     v-if="step === 'settings' || trial"
     class="trial-box"
     :class="{ 'is-on': visitor }"
-    aria-label="试用反馈"
+    :aria-label="tr('试用反馈')"
   >
     <div class="trial-head">
       <button
@@ -50,34 +52,54 @@ const ratings = [
         class="trial-toggle"
         @click="enableStats(step === 'settings')"
       >
-        <span><Check v-if="visitor" /></span>{{ visitor ? '已参与匿名统计' : '参与匿名试用统计' }}
+        <span><Check v-if="visitor" /></span
+        >{{
+          demo
+            ? visitor
+              ? localize('已开启演示反馈', 'Demo feedback on')
+              : localize('体验反馈', 'Try feedback')
+            : tr(visitor ? '已参与匿名统计' : '参与匿名试用统计')
+        }}
       </button>
-      <button type="button" class="trial-how" :aria-expanded="details" @click="details = !details">
-        统计说明
+      <button
+        type="button"
+        v-if="!demo"
+        class="trial-how"
+        :aria-expanded="details"
+        @click="details = !details"
+      >
+        {{ tr('统计说明') }}
       </button>
     </div>
-    <p v-if="step === 'settings' && !details" class="trial-info">
-      {{
-        visitor ? '已开启，可随时关闭。' : '自愿参加 30 天。'
-      }}统计入口渠道、创作步骤、跨天复用和反馈，不收照片和文案。
+    <p v-if="demo" class="trial-info">
+      {{ localize('演示反馈仅模拟提交，不会发送。', 'Demo feedback stays in this browser.') }}
+    </p>
+    <p v-if="!demo && step === 'settings' && !details" class="trial-info">
+      {{ tr(visitor ? '已开启，可随时关闭。' : '自愿参加 30 天。')
+      }}{{ tr('统计入口渠道、创作步骤、跨天复用和反馈，不收照片和文案。') }}
     </p>
     <p v-if="visitor && waiting" class="trial-info">
-      部分步骤未同步 <button class="trial-how" type="button" @click="retrySteps">重试同步</button>
+      {{ tr('部分步骤未同步')
+      }}<button class="trial-how" type="button" @click="retrySteps">{{ tr('重试同步') }}</button>
     </p>
-    <p v-if="details" class="trial-info">
-      自愿参加，选择在此浏览器记住 30
-      天。发送随机浏览器和试用编号、渠道标签、日期、创作步骤、示例或自选、已有照片做新版、识别方式与标准品类、改名、生成、复制、打开海报和下方选项。用同一随机编号判断有没有跨天再用。统计不含照片、手填内容、价格和联系方式。仅在本机处理时也会发送已同意的统计。可随时关闭，之前提交的记录仍计入近
-      30 天。再次点选可撤销回答。
+    <p v-if="!demo && details" class="trial-info">
+      {{
+        tr(
+          '自愿参加，选择在此浏览器记住 30 天。发送随机浏览器和试用编号、渠道标签、日期、创作步骤、示例或自选、已有照片做新版、识别方式与标准品类、改名、生成、复制、打开海报和下方选项。用同一随机编号判断有没有跨天再用。统计不含照片、手填内容、价格和联系方式。仅在本机处理时也会发送已同意的统计。可随时关闭，之前提交的记录仍计入近 30 天。再次点选可撤销回答。',
+        )
+      }}
     </p>
-    <p v-if="message" class="trial-info">{{ message }}</p>
-    <p v-if="!visitor && step !== 'settings' && !details" class="trial-info">
-      {{ step === 'scan' ? '认得准吗？' : '这版你会发吗？' }} 可选，记住 30
-      天。统计匿名编号、入口渠道、识图类别、使用步骤、跨天复用和反馈，不含照片和文案。
+    <p v-if="message" class="trial-info">{{ tr(message) }}</p>
+    <p v-if="!demo && !visitor && step !== 'settings' && !details" class="trial-info">
+      {{ tr(step === 'scan' ? '认得准吗？' : '这版你会发吗？')
+      }}{{
+        tr('可选，记住 30 天。统计匿名编号、入口渠道、识图类别、使用步骤、跨天复用和反馈，不含照片和文案。')
+      }}
     </p>
     <template v-if="visitor && trial && step !== 'settings'">
       <template v-if="step === 'scan'">
         <template v-if="trial.guess >= 0">
-          <h3>认成「{{ visionNames[trial.guess] }}」对吗？</h3>
+          <h3>{{ tr('认成「') }}{{ tr(visionNames[trial.guess]) }}{{ tr('」对吗？') }}</h3>
           <div class="trial-votes">
             <button
               type="button"
@@ -86,17 +108,20 @@ const ratings = [
               :aria-pressed="trial.verdict === k"
               @click="vote('verdict', k)"
             >
-              {{ v }}
+              {{ tr(v) }}
             </button>
           </div>
-          <p v-if="trial.verdict === 'no'" class="trial-info">谢谢指正，请在商品名称里改成实际品名。</p>
+          <p v-if="trial.verdict === 'no'" class="trial-info">
+            {{ tr('谢谢指正，请在商品名称里改成实际品名。') }}
+          </p>
         </template>
         <p v-else class="trial-info">
-          已标记为{{ trial.guess === -2 ? '识别有分歧' : '未认出' }}，请核对后填写品名。
+          {{ tr('已标记为') }}{{ tr(trial.guess === -2 ? '识别有分歧' : '未认出')
+          }}{{ tr('，请核对后填写品名。') }}
         </p>
       </template>
       <template v-else>
-        <h3><MessageCircle />这版你会发朋友圈吗？</h3>
+        <h3><MessageCircle />{{ tr('这版你会发朋友圈吗？') }}</h3>
         <div class="trial-votes trial-intents">
           <button
             type="button"
@@ -105,12 +130,12 @@ const ratings = [
             :aria-pressed="trial.intent === k"
             @click="vote('intent', k)"
           >
-            {{ v }}
+            {{ tr(v) }}
           </button>
         </div>
-        <p class="trial-info">只记录你的选择，不会代发朋友圈。</p>
+        <p class="trial-info">{{ tr('只记录你的选择，不会代发朋友圈。') }}</p>
         <template v-if="['edit', 'no'].includes(trial.intent)">
-          <b>最想改进哪一点？</b>
+          <b>{{ tr('最想改进哪一点？') }}</b>
           <div class="trial-votes trial-causes">
             <button
               type="button"
@@ -119,7 +144,7 @@ const ratings = [
               :aria-pressed="trial.reason === k"
               @click="vote('reason', k)"
             >
-              {{ v }}
+              {{ tr(v) }}
             </button>
           </div>
         </template>
@@ -128,9 +153,9 @@ const ratings = [
           v-for="[key, title] in items"
           :key="key"
           role="group"
-          :aria-label="title + '评价'"
+          :aria-label="tr(title + '评价')"
         >
-          <b>{{ title }}</b>
+          <b>{{ tr(title) }}</b>
           <button
             type="button"
             v-for="[k, v] in ratings"
@@ -138,13 +163,14 @@ const ratings = [
             :aria-pressed="trial[key] === k"
             @click="vote(key, k)"
           >
-            {{ v }}
+            {{ tr(v) }}
           </button>
         </div>
       </template>
       <div role="status" class="trial-status">
-        {{ status }}<button v-if="status === '未提交'" type="button" @click="sync(true)">重新提交</button
-        ><span>选填 · 可改选</span>
+        {{ tr(status)
+        }}<button v-if="status === '未提交'" type="button" @click="sync(true)">{{ tr('重新提交') }}</button
+        ><span>{{ tr('选填 · 可改选') }}</span>
       </div>
     </template>
   </section>

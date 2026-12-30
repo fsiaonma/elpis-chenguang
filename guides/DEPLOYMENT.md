@@ -81,6 +81,8 @@ Run `npm run start:wechat` from the root. Reverse proxy HTTPS to `127.0.0.1:9042
 
 ## 5. Pages and release boundaries
 
-Publish `main` → `/docs` in GitHub Pages. For a fork, update the app links on both static pages and replace `docs/images/invite.png`. Keep only public static content under `docs/`.
+Publish the docs directory on main. The online demo builds mobile/main.ts with the local components, forms, library, canvas and export path. The mobile/demo/service.ts adapter simulates sync and feedback. Storage keys are separate. Sample data replaces model calls and selected files stay in the browser. Plain URLs open in Chinese. Use demo/?lang=en for English.
+
+After changing the shared frontend, run npm run build:pages from the root and commit both the source and generated docs/demo/ and docs/images/invite.png. For a fork, change the public QR destination in mobile/build.mjs first. Start the static and phone previews from section 1. Run npm run verify:pages to check interactions and network isolation, then npm run verify:parity to compare bilingual sample captions and canvas pixels.
 
 Review `git diff --cached --stat` and `git diff --cached --check` before committing. Keep merchant libraries, customer photos, orders, recovery codes, databases, report exports, runtime screenshots, secrets, `.openai/` and `.env` out of Git. Use synthetic fixtures and keep release archives and logs local.

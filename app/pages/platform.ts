@@ -1,3 +1,4 @@
+import { storageKey, demo } from './runtime'
 export const mobile = typeof __SEAFLOW_MOBILE__ !== 'undefined' && __SEAFLOW_MOBILE__
 // Some embedded browsers deny storage. Do not require storage to use the demo.
 export const tabStore: Storage | Record<string, any> = (() => {
@@ -5,7 +6,7 @@ export const tabStore: Storage | Record<string, any> = (() => {
     const s = window.sessionStorage
     s.setItem('sf-test', '1')
     s.removeItem('sf-test')
-    const account = mobile ? document.documentElement.dataset.account : ''
+    const account = storageKey(mobile ? document.documentElement.dataset.account || '' : '')
     if (account)
       return new Proxy({} as Record<string, any>, {
         get: (_, key: string) =>

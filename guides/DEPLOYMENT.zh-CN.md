@@ -81,6 +81,8 @@ npx wrangler@4 deploy
 
 ## 5. 官网与发布边界
 
-GitHub Pages 设置为从 `main` 的 `/docs` 发布。自建站需同步替换官网、示例里的应用链接及 `docs/images/invite.png`。仅将静态文件放到 `docs/`。
+GitHub Pages 发布 main 分支的 docs 目录。在线体验从 mobile/main.ts 构建，复用本机界面、表单、商品库、画布和导出流程。mobile/demo/service.ts 处理模拟同步和反馈，演示存储使用独立前缀。模型用样例替代，上传的照片仅在浏览器处理。普通链接默认中文，英文链接为 demo/?lang=en。
+
+更改共享前端后，在根目录运行 npm run build:pages，提交源码和生成的 docs/demo/、docs/images/invite.png。自建站先调整 mobile/build.mjs 中的公开二维码地址。按第 1 节启动静态站和手机版，在另一终端运行 npm run verify:pages 检查交互及网络隔离，运行 npm run verify:parity 对比中英文样例的文案和画布像素。
 
 提交前检查 `git diff --cached --stat` 和 `git diff --cached --check`。禁止提交真实商品库、顾客照片、订单、备份码、数据库、报表、运行截图、密钥、`.openai/` 或 `.env`。测试使用合成样本，运行包与日志留在本地。

@@ -97,6 +97,7 @@ export function languageModel({ D, H, vocab, dishes }: Dictionary, params: Float
 }
 let pending: Promise<ReturnType<typeof languageModel>> | undefined
 export function writer() {
+  if (typeof __CHENGUANG_DEMO__ !== 'undefined' && __CHENGUANG_DEMO__) throw Error('Model disabled in demo')
   if (!pending)
     pending = (async () => {
       const ctrl = new AbortController(),

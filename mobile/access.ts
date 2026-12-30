@@ -1,3 +1,5 @@
+import { storageKey, demo, appPath } from '../app/pages/runtime'
+import { requestService } from './service'
 // Public backup capabilities do not establish or change a Sites identity.
 const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
 const bytes = (s: string) => new TextEncoder().encode(s)
@@ -22,7 +24,7 @@ async function vaultKey(key: CryptoKey) {
 }
 function saved(value?: Entry | null): Promise<Entry | undefined> {
   return new Promise((resolve, reject) => {
-    const request = indexedDB.open('seaflow-backup-v1', 1)
+    const request = indexedDB.open(storageKey('seaflow-backup-v1'), 1)
     request.onupgradeneeded = () => request.result.createObjectStore('access')
     request.onerror = () => reject(Error('local'))
     request.onsuccess = () => {
@@ -59,7 +61,7 @@ export async function openBackup(raw: string, action: 'new' | 'restore' | 'wx', 
   const abort = new AbortController(),
     timer = setTimeout(() => abort.abort(), 18000)
   try {
-    const res = await fetch('/api/vault', {
+    const res = await requestService('/api/vault', {
       headers: { 'X-SF-Backup': token, 'X-SF-Account': id },
       cache: 'no-store',
       redirect: 'error',
@@ -74,7 +76,8 @@ export async function openBackup(raw: string, action: 'new' | 'restore' | 'wx', 
     clearTimeout(timer)
   }
   try {
-    if (action === 'new') sessionStorage.setItem('sf-init-backup', id + (importGuest ? ':import' : ':start'))
+    if (action === 'new')
+      sessionStorage.setItem(storageKey('sf-init-backup'), id + (importGuest ? ':import' : ':start'))
     await saved({ key, id, kind: action === 'wx' ? 'wx' : 'code' })
   } catch {
     throw Error('storage')
@@ -84,20 +87,20 @@ export async function openBackup(raw: string, action: 'new' | 'restore' | 'wx', 
 function goShop(wx = false) {
   let via = ''
   try {
-    if (wx) via = sessionStorage.getItem('sf-wx-via') || ''
-    sessionStorage.removeItem('sf-wx-via')
+    if (wx) via = sessionStorage.getItem(storageKey('sf-wx-via')) || ''
+    sessionStorage.removeItem(storageKey('sf-wx-via'))
   } catch {}
   history.replaceState(
     null,
     '',
-    /^(group|moments|chat|store|share)$/.test(via) ? '/?via=' + via + '#shop' : '/#shop',
+    /^(group|moments|chat|store|share)$/.test(via) ? '/?via=' + via + '#shop' : appPath() + '#shop',
   )
   location.reload()
 }
 export function initialMode(id: string) {
   try {
-    const action = sessionStorage.getItem('sf-init-backup')
-    sessionStorage.removeItem('sf-init-backup')
+    const action = sessionStorage.getItem(storageKey('sf-init-backup'))
+    sessionStorage.removeItem(storageKey('sf-init-backup'))
     if (action === id + ':import') return 'import'
     if (action === id + ':start') return 'start'
   } catch {}
@@ -115,7 +118,7 @@ export async function startWx() {
   const verifier = newCode() + newCode()
   sessionStorage.setItem('sf-wx-proof', verifier)
   sessionStorage.setItem('sf-wx-visited', '1')
-  sessionStorage.setItem('sf-wx-via', new URLSearchParams(location.search).get('via') || '')
+  sessionStorage.setItem(storageKey('sf-wx-via'), new URLSearchParams(location.search).get('via') || '')
   location.assign(wxOrigin + '/start?challenge=' + (await hash(verifier)))
 }
 async function claimWx() {
@@ -127,7 +130,7 @@ async function claimWx() {
   const ctl = new AbortController(),
     timer = setTimeout(() => ctl.abort(), 15000)
   try {
-    const res = await fetch(wxOrigin + '/claim', {
+    const res = await requestService(wxOrigin + '/claim', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ ticket, verifier }),
@@ -143,6 +146,18 @@ async function claimWx() {
   }
 }
 export async function prepare() {
+  if (demo) {
+    const query = new URLSearchParams(location.search)
+    if (query.has('account')) {
+      sessionStorage.setItem(storageKey('signed-in'), query.get('account') === 'demo' ? '1' : '0')
+      history.replaceState(null, '', appPath() + '#shop')
+    }
+    if (sessionStorage.getItem(storageKey('signed-in')) === '1') {
+      root.account = 'demo'
+      root.label = 'Demo'
+      return true
+    }
+  }
   if (wxOrigin && location.hash.startsWith('#wx=')) {
     try {
       await claimWx()

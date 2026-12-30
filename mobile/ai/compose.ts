@@ -28,6 +28,7 @@ export async function cloud<T>(
   data: Record<string, unknown>,
   signal: AbortSignal,
 ): Promise<T> {
+  if (typeof __CHENGUANG_DEMO__ !== 'undefined' && __CHENGUANG_DEMO__) throw Error('Model disabled in demo')
   const r = await fetch('/api/' + action, {
     method: 'POST',
     credentials: 'omit',

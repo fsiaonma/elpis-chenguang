@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { tr } from './locale'
+import { asset, storageKey, demo, appPath } from './runtime'
 import { mobile, tabStore } from './platform.ts'
 import { inject, type Component, computed, ref, onMounted, watch, nextTick } from 'vue'
 import {
@@ -239,7 +241,7 @@ const art = computed(() => {
     return [gift]
   return lines.map((l) => source(l.name)).filter(Boolean)
 })
-const illustration = computed(() => art.value.some((u) => u.startsWith('/studio/')))
+const illustration = computed(() => art.value.some((u) => u.startsWith(asset('/studio/'))))
 const canUse = computed(
   () =>
     draft.value &&
@@ -573,15 +575,15 @@ async function erase() {
     }
     if (mobile)
       try {
-        localStorage.removeItem('sf-feedback-v8')
-        localStorage.removeItem('sf-feedback-v8-qa')
-        localStorage.removeItem('sf-feedback-v7')
-        localStorage.removeItem('sf-feedback-v7-qa')
+        localStorage.removeItem(storageKey('sf-feedback-v8'))
+        localStorage.removeItem(storageKey('sf-feedback-v8-qa'))
+        localStorage.removeItem(storageKey('sf-feedback-v7'))
+        localStorage.removeItem(storageKey('sf-feedback-v7-qa'))
       } catch {}
     tabStore.removeItem('seaToken')
     tabStore.removeItem('raw')
     tabStore.removeItem('input')
-    location.replace(location.pathname)
+    location.replace(demo ? appPath() : location.pathname)
     location.reload()
     return
   }
@@ -643,31 +645,33 @@ onMounted(async () => {
       <div class="sf-hero">
         <div class="sf-hero-content">
           <div class="sf-supra">
-            <i></i> 经营助手 <span>／</span>
+            <i></i>{{ tr('经营助手') }}<span>／</span>
             CHENGUANG STUDIO
           </div>
-          <h1>今天，想推<wbr />什么好货<span>？</span></h1>
+          <h1>{{ tr('今天，想推') }}<wbr />{{ tr('什么好货') }}<span>？</span></h1>
           <div class="sf-compose">
             <textarea
               v-model="prompt"
               rows="2"
-              aria-label="推广需求"
-              :placeholder="defaultText"
+              :aria-label="tr('推广需求')"
+              :placeholder="tr(defaultText)"
               @keydown.meta.enter="generate()"
               @keydown.ctrl.enter="generate()"
             ></textarea>
             <div class="sf-row">
               <button class="sf-add" @click="openSelector">
-                <Plus />{{ selected.length ? '已选 ' + selected.length + ' 样' : '选择商品' }}
+                <Plus />{{ tr(selected.length ? '已选 ' + selected.length + ' 样' : '选择商品') }}
               </button>
               <div class="grow"></div>
-              <button class="sf-btn" @click="generate()" :disabled="busy"><Sparkles />生成推广素材</button>
+              <button class="sf-btn" @click="generate()" :disabled="busy">
+                <Sparkles />{{ tr('生成推广素材') }}
+              </button>
             </div>
           </div>
           <div class="sf-tips">
-            <span>试试</span
+            <span>{{ tr('试试') }}</span
             ><button v-for="([label], i) in presets" @click="usePreset(i)">
-              {{ label }}<ArrowUpRight v-if="!mobile" />
+              {{ tr(label) }}<ArrowUpRight v-if="!mobile" />
             </button>
           </div>
         </div>
@@ -675,45 +679,55 @@ onMounted(async () => {
       <div class="sf-shortcuts">
         <button class="sf-legacy" @click="newIdea()">
           <span class="sf-ico"><Images /></span>
-          <div><b>做张海报</b><small>选商品，做好图和文案</small></div>
+          <div>
+            <b>{{ tr('做张海报') }}</b
+            ><small>{{ tr('选商品，做好图和文案') }}</small>
+          </div>
           <ChevronRight />
         </button>
         <button @click="go('quote')">
           <span class="sf-ico"><MessageCircle /></span>
-          <div><b>客户询价</b><small>粘贴微信原话，生成报价</small></div>
+          <div>
+            <b>{{ tr('客户询价') }}</b
+            ><small>{{ tr('粘贴微信原话，生成报价') }}</small>
+          </div>
           <ChevronRight />
         </button>
         <button @click="go('goods')">
           <span class="sf-ico"><Boxes /></span>
-          <div><b>管理商品</b><small>保存商品，随时做新版</small></div>
+          <div>
+            <b>{{ tr('管理商品') }}</b
+            ><small>{{ tr('保存商品，随时做新版') }}</small>
+          </div>
           <ChevronRight />
         </button>
       </div>
       <div class="sf-heading">
-        <h2>海报灵感</h2>
-        <small>选择模板，直接生成</small><span class="grow"></span
-        ><button @click="toggleView">{{ all ? '收起' : '全部模板' }}<ChevronRight /></button>
+        <h2>{{ tr('海报灵感') }}</h2>
+        <small>{{ tr('选择模板，直接生成') }}</small
+        ><span class="grow"></span
+        ><button @click="toggleView">{{ tr(all ? '收起' : '全部模板') }}<ChevronRight /></button>
         <button
           v-if="!all && !mobile"
           class="sf-circle"
-          aria-label="上一组模板"
+          :aria-label="tr('上一组模板')"
           @click="offset = (offset + 5) % 6"
         >
           <ChevronLeft /></button
         ><button
           v-if="!all && !mobile"
           class="sf-circle"
-          aria-label="下一组模板"
+          :aria-label="tr('下一组模板')"
           @click="offset = (offset + 1) % 6"
         >
           <ChevronRight />
         </button>
       </div>
       <div class="sf-gallery">
-        <button v-for="i in cards" :key="i" @click="useTemplate(i)" :aria-label="'使用' + templates[i]">
+        <button v-for="i in cards" :key="i" @click="useTemplate(i)" :aria-label="tr('使用' + templates[i])">
           <Poster :draft="demos[i]" :style-id="i" :shop="sampleShop" :images="sampleArt(i)" :width="600" />
           <div>
-            <b>{{ templates[i] }}</b
+            <b>{{ tr(templates[i]) }}</b
             ><ArrowUpRight v-if="!mobile" />
           </div>
         </button>
@@ -722,14 +736,14 @@ onMounted(async () => {
 
     <template v-if="page === (mobile ? 'stock' : 'goods')">
       <div class="sf-heading">
-        <h2>{{ mobile ? '报价库存' : '商品库' }}</h2>
-        <small>{{ s.lots.length }} 个批次{{ s.synthetic ? ' · 合成样例' : '' }}</small>
+        <h2>{{ tr(mobile ? '报价库存' : '商品库') }}</h2>
+        <small>{{ s.lots.length }}{{ tr('个批次') }}{{ tr(s.synthetic ? ' · 合成样例' : '') }}</small>
         <div class="grow"></div>
-        <button class="sf-plain" @click="emit('edit', 0)">管理批次</button
-        ><button class="sf-btn" @click="emit('modal', '录入批次')"><Plus />录入商品</button>
+        <button class="sf-plain" @click="emit('edit', 0)">{{ tr('管理批次') }}</button
+        ><button class="sf-btn" @click="emit('modal', '录入批次')"><Plus />{{ tr('录入商品') }}</button>
       </div>
       <div class="sf-search">
-        <Search /><input placeholder="搜索商品、别名或批号" v-model="search" /><button
+        <Search /><input :placeholder="tr('搜索商品、别名或批号')" v-model="search" /><button
           v-if="search"
           @click="search = ''"
         >
@@ -754,9 +768,9 @@ onMounted(async () => {
               }"
             ></div>
             <Package v-if="!photos[key(l)] && !source(l.name)" />
-            <span>{{ photos[key(l)] ? '本机照片' : source(l.name) ? '示意图' : '待上传' }}</span>
+            <span>{{ tr(photos[key(l)] ? '本机照片' : source(l.name) ? '示意图' : '待上传') }}</span>
             <label
-              ><Camera />{{ photos[key(l)] ? '换图' : '上传照片'
+              ><Camera />{{ tr(photos[key(l)] ? '换图' : '上传照片')
               }}<input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
@@ -765,42 +779,42 @@ onMounted(async () => {
           </div>
           <div class="sf-pad">
             <div class="sf-row">
-              <h3>{{ l.name }}</h3>
+              <h3>{{ tr(l.name) }}</h3>
               <small>{{ l.id }}</small>
               <div class="grow"></div>
-              <button @click="emit('edit', s.lots.indexOf(l))"><Pencil />编辑</button>
+              <button @click="emit('edit', s.lots.indexOf(l))"><Pencil />{{ tr('编辑') }}</button>
             </div>
             <p>
-              {{ l.grade || '等级未填' }} · {{ l.fixed ? '整包' : '散装' }} {{ l.step }}g · 可售
-              {{ l.stock }}g
+              {{ tr(l.grade || '等级未填') }} · {{ tr(l.fixed ? '整包' : '散装') }} {{ tr(l.step)
+              }}{{ tr('g · 可售') }}{{ tr(l.stock) }}g
             </p>
             <div class="sf-row">
-              <small>进价 ¥{{ yuan(l.cost) }}/{{ l.unit }}</small>
+              <small>{{ tr('进价 ¥') }}{{ tr(yuan(l.cost)) }}/{{ tr(l.unit) }}</small>
               <div class="grow"></div>
-              <button class="text" v-if="photos[key(l)]" @click="removePhoto(l)">移除照片</button
+              <button class="text" v-if="photos[key(l)]" @click="removePhoto(l)">{{ tr('移除照片') }}</button
               ><button class="text" @click="single(l)" :disabled="l.stock < l.step">
-                做推广<ArrowRight v-if="!mobile" />
+                {{ tr('做推广') }}<ArrowRight v-if="!mobile" />
               </button>
             </div>
           </div>
         </article>
       </div>
-      <p v-if="!filtered.length" class="empty">暂无匹配商品，可录入新批次或调整搜索词。</p>
+      <p v-if="!filtered.length" class="empty">{{ tr('暂无匹配商品，可录入新批次或调整搜索词。') }}</p>
     </template>
 
     <template v-if="page === 'studio'">
       <div class="sf-heading">
-        <h2>{{ mobile ? '礼盒配货' : 'AI 创作' }}</h2>
-        <small>{{ mode }} · {{ s.synthetic ? '合成库存' : '本机库存' }}</small
-        ><span class="grow"></span><button @click="newIdea"><Plus />新建推广</button
-        ><button v-if="!mobile" @click="go('shop')"><History />历史作品</button>
+        <h2>{{ tr(mobile ? '礼盒配货' : 'AI 创作') }}</h2>
+        <small>{{ tr(mode) }} · {{ tr(s.synthetic ? '合成库存' : '本机库存') }}</small
+        ><span class="grow"></span><button @click="newIdea"><Plus />{{ tr('新建推广') }}</button
+        ><button v-if="!mobile" @click="go('shop')"><History />{{ tr('历史作品') }}</button>
       </div>
 
       <div class="sf-composer-panel" :class="{ compact: !!draft }">
         <textarea
-          aria-label="创作需求"
+          :aria-label="tr('创作需求')"
           v-model="prompt"
-          :placeholder="defaultText"
+          :placeholder="tr(defaultText)"
           rows="2"
           :disabled="busy"
           @input="dirty = true"
@@ -808,18 +822,18 @@ onMounted(async () => {
         ></textarea>
         <div class="sf-row">
           <button class="sf-add" @click="openSelector">
-            <Plus />{{ selected.length ? '选定 ' + selected.length + ' 样' : '选择商品' }}</button
-          ><small v-if="!draft">未填时按 1 盒、¥299 试算</small>
+            <Plus />{{ tr(selected.length ? '选定 ' + selected.length + ' 样' : '选择商品') }}</button
+          ><small v-if="!draft">{{ tr('未填时按 1 盒、¥299 试算') }}</small>
           <div class="grow"></div>
           <button :disabled="busy" class="sf-btn" @click="generate()">
             <LoaderCircle v-if="busy" class="spin" /><Sparkles v-else />{{
-              busy ? '生成中' : draft ? '重新生成' : '生成推广素材'
+              tr(busy ? '生成中' : draft ? '重新生成' : '生成推广素材')
             }}
           </button>
         </div>
       </div>
       <div class="sf-warning" v-if="reason || error">
-        <span>{{ reason || error }}</span
+        <span>{{ tr(reason || error) }}</span
         ><button
           v-if="online && error"
           @click="
@@ -829,79 +843,80 @@ onMounted(async () => {
             }
           "
         >
-          离线重试</button
-        ><button @click="emit('settings')">核价设置</button>
+          {{ tr('离线重试') }}</button
+        ><button @click="emit('settings')">{{ tr('核价设置') }}</button>
       </div>
       <div v-if="pending" class="sf-wait">
         <LoaderCircle class="spin" />
-        <h3>{{ online ? '正在创作文案并核对批次…' : '正在试算可售组合…' }}</h3>
-        <p>海报、朋友圈文案和群消息将一起生成</p>
+        <h3>{{ tr(online ? '正在创作文案并核对批次…' : '正在试算可售组合…') }}</h3>
+        <p>{{ tr('海报、朋友圈文案和群消息将一起生成') }}</p>
       </div>
       <div v-else-if="draft && !reason" class="sf-editor">
         <div class="sf-preview">
-          <button title="放大预览" @click="enlarge">
+          <button :title="tr('放大预览')" @click="enlarge">
             <Poster ref="studioCanvas" :draft="draft" :style-id="design" :shop="shop" :images="art" />
           </button>
           <small
-            >1200 × 1600 PNG · {{ illustration ? '含示意图' : art.length ? '本机照片' : '纯文字' }} ·
-            点击放大</small
+            >1200 × 1600 PNG · {{ tr(illustration ? '含示意图' : art.length ? '本机照片' : '纯文字')
+            }}{{ tr('· 点击放大') }}</small
           >
           <div class="sf-row">
             <button class="sf-plain" :disabled="!canUse" @click="save">
-              <Save />{{ mobile ? '存到店铺' : '保存作品' }}</button
+              <Save />{{ tr(mobile ? '存到店铺' : '保存作品') }}</button
             ><button class="sf-btn" :disabled="!canUse" @click="download">
-              <Download />{{ mobile ? '保存到手机' : '下载高清海报' }}
+              <Download />{{ tr(mobile ? '保存到手机' : '下载高清海报') }}
             </button>
           </div>
         </div>
         <div class="phone-jump" v-if="mobile">
-          <button @click="toCopy"><Copy />查看微信文案</button>
-          <button @click="toPricing"><SlidersHorizontal />核价与改价</button>
+          <button @click="toCopy"><Copy />{{ tr('查看微信文案') }}</button>
+          <button @click="toPricing"><SlidersHorizontal />{{ tr('核价与改价') }}</button>
         </div>
         <div class="sf-options">
           <div class="sf-row">
-            <h3>海报设计</h3>
+            <h3>{{ tr('海报设计') }}</h3>
             <div class="grow"></div>
-            <small>{{ generator }} · {{ templates[design] }}</small>
+            <small>{{ tr(generator) }} · {{ tr(templates[design]) }}</small>
           </div>
           <div class="sf-styles">
             <button
               v-for="(t, i) in templates"
-              :aria-label="t"
+              :aria-label="tr(t)"
               :class="{ picked: design === i }"
               @click="design = i"
             >
               <Poster :draft="draft" :style-id="i" :shop="shop" :images="art" :width="180" /><span>{{
-                t
+                tr(t)
               }}</span>
             </button>
           </div>
           <div class="sf-row">
             <input
               class="sf-titlefield"
-              aria-label="海报标题"
+              :aria-label="tr('海报标题')"
               maxlength="12"
               :value="draft.title"
               @input="updateHeadline('title', $event)"
             />
             <label class="sf-plain"
-              ><ImagePlus />上传封面<input
+              ><ImagePlus />{{ tr('上传封面')
+              }}<input
                 type="file"
                 accept="image/png,image/jpeg,image/webp"
                 @change="fileChange($event, 'poster')" /></label
             ><button v-if="customImage" @click="customImage = ''"><X /></button>
           </div>
           <input
-            aria-label="海报副标题"
+            :aria-label="tr('海报副标题')"
             maxlength="38"
             :value="draft.subtitle"
             @input="updateHeadline('subtitle', $event)"
           />
           <div class="sf-row sf-rule">
-            <h3>商品与核价</h3>
-            <button @click="expanded = !expanded" class="text">内部核算<ChevronDown /></button>
+            <h3>{{ tr('商品与核价') }}</h3>
+            <button @click="expanded = !expanded" class="text">{{ tr('内部核算') }}<ChevronDown /></button>
             <div class="grow"></div>
-            <button @click="emit('settings')"><SlidersHorizontal />设置</button>
+            <button @click="emit('settings')"><SlidersHorizontal />{{ tr('设置') }}</button>
           </div>
           <div class="sf-plan">
             <button
@@ -914,60 +929,62 @@ onMounted(async () => {
                 }
               "
             >
-              {{ i ? '利润优先' : '推荐组合' }} · {{ o.lines.length }} 样
+              {{ tr(i ? '利润优先' : '推荐组合') }} · {{ o.lines.length }}{{ tr('样') }}
             </button>
             <div class="grow"></div>
-            <small>贡献率 {{ current.calc.margin.toFixed(1) }}%</small>
+            <small>{{ tr('贡献率') }}{{ tr(current.calc.margin.toFixed(1)) }}%</small>
           </div>
-          <p>{{ draft.items.map((l) => l.name + ' ' + l.g + 'g').join('　') }}</p>
+          <p>{{ tr(draft.items.map((l) => tr(l.name) + ' ' + l.g + 'g').join('　')) }}</p>
           <div class="sf-strategy">
-            <b>可配 {{ capacity }} 盒</b> · {{ suggestion }}
+            <b>{{ tr('可配') }}{{ tr(capacity) }}{{ tr('盒') }}</b> · {{ tr(suggestion) }}
           </div>
           <div class="sf-math" v-if="expanded">
-            整单收入 ¥{{ yuan(current.calc.total) }} · 原料 ¥{{ yuan(current.calc.goods) }} · 包装 ¥{{
-              yuan(current.calc.box)
-            }}
-            · 运费 ¥{{ yuan(current.calc.shipping) }} · 佣金 ¥{{ yuan(current.calc.fee) }} · 贡献利润 ¥{{
-              yuan(current.calc.profit)
-            }}。试算不扣库存。
+            {{ tr('整单收入 ¥') }}{{ tr(yuan(current.calc.total)) }}{{ tr('· 原料 ¥')
+            }}{{ tr(yuan(current.calc.goods)) }}{{ tr('· 包装 ¥') }}{{ tr(yuan(current.calc.box))
+            }}{{ tr('· 运费 ¥') }}{{ tr(yuan(current.calc.shipping)) }}{{ tr('· 佣金 ¥')
+            }}{{ tr(yuan(current.calc.fee)) }}{{ tr('· 贡献利润 ¥') }}{{ tr(yuan(current.calc.profit))
+            }}{{ tr('。试算不扣库存。') }}
           </div>
           <div class="sf-row sf-price">
             <label
-              >售价 ¥<input
+              >{{ tr('售价 ¥')
+              }}<input
                 type="number"
                 v-model.number="price"
                 min="0.01"
                 step=".01"
                 @input="dirty = true" /></label
-            ><label>盒数<input type="number" min="1" v-model.number="count" @input="dirty = true" /></label
-            ><button class="sf-plain" :disabled="busy" @click="generate(true)">重新核价</button>
+            ><label
+              >{{ tr('盒数')
+              }}<input type="number" min="1" v-model.number="count" @input="dirty = true" /></label
+            ><button class="sf-plain" :disabled="busy" @click="generate(true)">{{ tr('重新核价') }}</button>
           </div>
-          <div class="sf-warning" v-if="dirty">条件已变化，重新生成或核价后再导出。</div>
+          <div class="sf-warning" v-if="dirty">{{ tr('条件已变化，重新生成或核价后再导出。') }}</div>
           <div class="sf-row sf-rule">
             <button
               v-for="k in ['moments', 'group'] as const"
               :class="{ chosenText: k === copyTab }"
               @click="copyTab = k"
             >
-              {{ k === 'moments' ? '朋友圈文案' : '微信群话术' }}
+              {{ tr(k === 'moments' ? '朋友圈文案' : '微信群话术') }}
             </button>
             <div class="grow"></div>
-            <button class="text" @click="copy" :disabled="!canUse"><Copy />复制文案</button>
+            <button class="text" @click="copy" :disabled="!canUse"><Copy />{{ tr('复制文案') }}</button>
           </div>
           <textarea class="sf-copy" v-model="draft[copyTab]" rows="6" maxlength="1200"></textarea>
-          <small>文案可编辑。分享前请核对照片、价格、联系方式及交付条件。</small>
+          <small>{{ tr('文案可编辑。分享前请核对照片、价格、联系方式及交付条件。') }}</small>
         </div>
       </div>
       <component :is="mobile ? 'details' : 'div'" class="sea-adjust" v-else-if="!draft && !reason">
-        <summary v-if="mobile">从礼盒模板开始</summary>
+        <summary v-if="mobile">{{ tr('从礼盒模板开始') }}</summary>
         <div v-else class="sf-heading">
-          <h2>选择模板开始</h2>
-          <small>示例价格与商品可改</small>
+          <h2>{{ tr('选择模板开始') }}</h2>
+          <small>{{ tr('示例价格与商品可改') }}</small>
         </div>
         <div class="sf-gallery">
           <button v-for="(t, i) in templates" @click="useTemplate(i)">
             <Poster :draft="demos[i]" :style-id="i" :shop="sampleShop" :images="sampleArt(i)" :width="600" />
-            <div>{{ t }}<ArrowUpRight v-if="!mobile" /></div>
+            <div>{{ tr(t) }}<ArrowUpRight v-if="!mobile" /></div>
           </button>
         </div>
       </component>
@@ -975,16 +992,16 @@ onMounted(async () => {
 
     <template v-if="page === 'shop'">
       <div class="sf-heading">
-        <h2>我的店铺</h2>
+        <h2>{{ tr('我的店铺') }}</h2>
         <div class="grow"></div>
-        <button @click="emit('settings')"><SlidersHorizontal />核价设置</button>
+        <button @click="emit('settings')"><SlidersHorizontal />{{ tr('核价设置') }}</button>
       </div>
       <div class="sf-profile">
         <div class="sf-row">
           <span class="sf-ico"><Store /></span>
           <div>
-            <h3>{{ shop.name || '设置你的店铺' }}</h3>
-            <small>{{ shop.contact || '在海报上展示店铺名称、联系方式和二维码' }}</small>
+            <h3>{{ tr(shop.name || '设置你的店铺') }}</h3>
+            <small>{{ tr(shop.contact || '在海报上展示店铺名称、联系方式和二维码') }}</small>
           </div>
           <div class="grow"></div>
           <button
@@ -996,12 +1013,12 @@ onMounted(async () => {
               }
             "
           >
-            <Pencil />{{ editShop ? '取消' : '编辑资料' }}
+            <Pencil />{{ tr(editShop ? '取消' : '编辑资料') }}
           </button>
         </div>
         <form v-if="editShop" @submit.prevent="saveShop">
           <div class="pref" v-if="mobile">
-            <b>常用朋友圈语气</b>
+            <b>{{ tr('常用朋友圈语气') }}</b>
             <div class="ai-voices">
               <button
                 type="button"
@@ -1010,159 +1027,172 @@ onMounted(async () => {
                 :class="{ chosen: (profile.tone ?? 0) === i }"
                 @click="profile.tone = i"
               >
-                {{ v }}
+                {{ tr(v) }}
               </button>
             </div>
-            <small>店名和联系方式会随文案复制，二维码会印在海报上。仅填写可公开的资料。</small>
+            <small>{{ tr('店名和联系方式会随文案复制，二维码会印在海报上。仅填写可公开的资料。') }}</small>
           </div>
           <label
-            >店铺名<input
+            >{{ tr('店铺名')
+            }}<input
               type="text"
               v-model.trim="profile.name"
               maxlength="16"
-              placeholder="例如 拾光小店"
+              :placeholder="tr('例如 拾光小店')"
           /></label>
           <label
-            >公开联系方式<input
+            >{{ tr('公开联系方式')
+            }}<input
               type="text"
               v-model.trim="profile.contact"
               maxlength="26"
-              placeholder="微信号或手机号"
+              :placeholder="tr('微信号或手机号')"
           /></label>
           <label class="sf-plain"
-            ><ImagePlus />上传联系二维码<input
-              type="file"
-              accept="image/png,image/jpeg,image/webp"
-              @change="fileChange($event, 'qr')"
+            ><ImagePlus />{{ tr('上传联系二维码')
+            }}<input type="file" accept="image/png,image/jpeg,image/webp" @change="fileChange($event, 'qr')"
           /></label>
           <button type="button" v-if="profile.qr" @click="profile.qr = ''">
-            <img :src="profile.qr" width="54" />移除
+            <img :src="profile.qr" width="54" />{{ tr('移除') }}
           </button>
           <label class="sf-check"
-            ><input type="checkbox" v-model="profile.watermark" />显示「{{
-              mobile ? '呈光制作' : '呈光 AI 制作'
-            }}」</label
+            ><input type="checkbox" v-model="profile.watermark" />{{ tr('显示「')
+            }}{{ tr(mobile ? '呈光制作' : '呈光 AI 制作') }}」</label
           >
-          <button type="submit" class="sf-btn">保存资料</button>
+          <button type="submit" class="sf-btn">{{ tr('保存资料') }}</button>
         </form>
       </div>
     </template>
     <template v-if="mobile ? page === 'history' : page === 'shop' || (page === 'home' && works.length)">
       <div class="sf-heading">
-        <h2>{{ mobile ? '历史海报' : '最近作品' }}</h2>
-        <small>{{ works.length }} 份 · {{ syncing ? '同步已开启' : '本机保存' }}</small>
+        <h2>{{ tr(mobile ? '历史海报' : '最近作品') }}</h2>
+        <small>{{ works.length }}{{ tr('份 ·') }}{{ tr(syncing ? '同步已开启' : '本机保存') }}</small>
         <div class="grow"></div>
-        <button v-if="page === 'home'" @click="go('shop')">全部作品<ChevronRight /></button>
+        <button v-if="page === 'home'" @click="go('shop')">{{ tr('全部作品') }}<ChevronRight /></button>
       </div>
       <div v-if="mobile && page === 'history' && works.length" class="history-tools">
         <div class="sf-search">
           <Search /><input
-            aria-label="搜索历史海报"
+            :aria-label="tr('搜索历史海报')"
             v-model="historyQuery"
-            placeholder="搜商品、规格或文案"
-          /><button aria-label="清空搜索" v-if="historyQuery" @click="historyQuery = ''"><X /></button>
+            :placeholder="tr('搜商品、规格或文案')"
+          /><button :aria-label="tr('清空搜索')" v-if="historyQuery" @click="historyQuery = ''"><X /></button>
         </div>
-        <button :aria-pressed="justStars" @click="justStars = !justStars"><Star />只看收藏</button>
+        <button :aria-pressed="justStars" @click="justStars = !justStars">
+          <Star />{{ tr('只看收藏') }}
+        </button>
       </div>
-      <p v-if="works.length && !visibleWorks.length" class="empty-hits">没有符合条件的海报</p>
+      <p v-if="works.length && !visibleWorks.length" class="empty-hits">{{ tr('没有符合条件的海报') }}</p>
       <div class="sf-gallery" :class="{ 'work-list': mobile }">
         <article v-for="w in visibleWorks" :key="w.id">
           <button @click="reopen(w)" :disabled="busy">
-            <img :src="w.thumb" :alt="w.draft.title" loading="lazy" />
+            <img :src="w.thumb" :alt="tr(w.draft.title)" loading="lazy" />
             <div>
               <b>{{ w.draft.title }}</b
               ><span
                 >{{
-                  w.archived ? '查看' : mobile && w.capture ? (w.capture.example ? '示例' : '查看') : '复用'
+                  tr(
+                    w.archived
+                      ? '查看'
+                      : mobile && w.capture
+                        ? w.capture.example
+                          ? '示例'
+                          : '查看'
+                        : '复用',
+                  )
                 }}<ArrowUpRight v-if="!mobile"
               /></span>
             </div>
           </button>
           <div class="sf-row">
-            <small>{{ new Date(w.date).toLocaleDateString() }}</small>
+            <small>{{ tr(new Date(w.date).toLocaleDateString()) }}</small>
             <button
               v-if="mobile"
               class="fav-work"
               :aria-pressed="!!w.starred"
-              :aria-label="w.starred ? '取消收藏' : '收藏海报'"
+              :aria-label="tr(w.starred ? '取消收藏' : '收藏海报')"
               @click="toggleStar(w.id)"
             >
               <Star />
             </button>
             <div class="grow"></div>
-            <button aria-label="删除作品" @click="confirm = w.id"><Trash2 /></button>
+            <button :aria-label="tr('删除作品')" @click="confirm = w.id"><Trash2 /></button>
           </div>
           <button class="again" v-if="mobile && w.capture && !w.capture.example" @click="camera?.remake(w)">
-            <RefreshCw />做个新版
+            <RefreshCw />{{ tr('做个新版') }}
           </button>
         </article>
       </div>
       <div v-if="!works.length" class="sf-wait">
         <Images />
-        <h3>还没有保存过作品</h3>
+        <h3>{{ tr('还没有保存过作品') }}</h3>
         <button class="text" @click="mobile ? go('home') : newIdea()">
-          开始创作<ArrowRight v-if="!mobile" />
+          {{ tr('开始创作') }}<ArrowRight v-if="!mobile" />
         </button>
       </div>
     </template>
     <div v-if="page === 'shop'" class="sf-note">
       <span>{{
-        syncing
-          ? '清除前请确认已同步。清除本机数据不会删除云端资料。'
-          : '当前仅保存在本机。清理前请先同步或另存重要海报。'
+        tr(
+          syncing
+            ? '清除前请确认已同步。清除本机数据不会删除云端资料。'
+            : '当前仅保存在本机。清理前请先同步或另存重要海报。',
+        )
       }}</span
-      ><button @click="confirm = 'all'">清除本机数据</button>
+      ><button @click="confirm = 'all'">{{ tr('清除本机数据') }}</button>
     </div>
     <div class="sf-today" v-if="featured && page === 'home' && !mobile">
       <span class="sf-ico"><Tag /></span>
       <div>
-        <b>今日可推 · {{ featured.name }}</b>
+        <b>{{ tr('今日可推 ·') }}{{ featured.name }}</b>
         <p>
-          按每份 {{ featured.step }}g，当前库存最多可分 {{ Math.floor(featured.stock / featured.step) }} 份。
+          {{ tr('按每份') }}{{ tr(featured.step) }}{{ tr('g，当前库存最多可分')
+          }}{{ tr(Math.floor(featured.stock / featured.step)) }}{{ tr('份。') }}
         </p>
       </div>
       <div class="grow"></div>
-      <button @click="single(featured)" class="text">做单品推广<ArrowRight v-if="!mobile" /></button>
+      <button @click="single(featured)" class="text">
+        {{ tr('做单品推广') }}<ArrowRight v-if="!mobile" />
+      </button>
     </div>
     <div class="sf-foot" v-if="!mobile">
-      呈光 AI · {{ mobile && page === 'home' ? '拍照创作' : mode }}　{{
-        s.synthetic ? '合成样例库存 · ' : ''
-      }}仅生成草稿，不自动发送
+      {{ tr('呈光 AI ·') }}{{ tr(mobile && page === 'home' ? '拍照创作' : mode) }}　{{
+        tr(s.synthetic ? '合成样例库存 · ' : '')
+      }}{{ tr('仅生成草稿，不自动发送') }}
     </div>
     <div v-if="archivedWork" class="back" @click.self="archivedWork = undefined">
       <section class="dialog restored-gift">
         <div class="sf-row">
-          <h3>历史海报</h3>
+          <h3>{{ tr('历史海报') }}</h3>
           <div class="grow" />
-          <button @click="archivedWork = undefined"><X />关闭</button>
+          <button @click="archivedWork = undefined"><X />{{ tr('关闭') }}</button>
         </div>
-        <img :src="archivedWork.print || archivedWork.thumb" alt="礼盒历史海报" />
+        <img :src="archivedWork.print || archivedWork.thumb" :alt="tr('礼盒历史海报')" />
         <p>
-          {{
-            archivedWork.print ? '长按图片可保存。' : '旧版礼盒仅保存了预览图。'
-          }}报价批次未同步，发布前请核对。
+          {{ tr(archivedWork.print ? '长按图片可保存。' : '旧版礼盒仅保存了预览图。')
+          }}{{ tr('报价批次未同步，发布前请核对。') }}
         </p>
-        <textarea readonly rows="6" :value="archivedWork.draft.moments" aria-label="历史朋友圈文案" />
+        <textarea readonly rows="6" :value="archivedWork.draft.moments" :aria-label="tr('历史朋友圈文案')" />
       </section>
     </div>
     <div class="back" v-if="selecting" @click.self="cancelSelector">
       <section class="dialog">
         <div class="head">
-          <h2>选择推广商品</h2>
+          <h2>{{ tr('选择推广商品') }}</h2>
           <div class="grow"></div>
           <button @click="cancelSelector"><X /></button>
         </div>
-        <p>只搭配选中的批次。不选时由系统搭配。</p>
+        <p>{{ tr('只搭配选中的批次。不选时由系统搭配。') }}</p>
         <button v-for="l in s.lots" class="sf-pick" :disabled="l.stock < l.step" @click="selectLot(l)">
           <div>
-            <b>{{ l.name }}</b
-            >　{{ l.id }} <small>{{ l.step }}g / 份</small>
+            <b>{{ tr(l.name) }}</b
+            >　{{ l.id }} <small>{{ tr(l.step) }}{{ tr('g / 份') }}</small>
           </div>
           <div class="grow"></div>
-          可售 {{ l.stock }}g<Check :style="{ opacity: selected.includes(l.id) ? 1 : 0 }" />
+          {{ tr('可售') }}{{ tr(l.stock) }}g<Check :style="{ opacity: selected.includes(l.id) ? 1 : 0 }" />
         </button>
         <div class="sf-row">
-          <button class="text" @click="selected = []">清空</button>
+          <button class="text" @click="selected = []">{{ tr('清空') }}</button>
           <div class="grow"></div>
           <button
             class="sf-btn"
@@ -1173,35 +1203,37 @@ onMounted(async () => {
               }
             "
           >
-            确定选择
+            {{ tr('确定选择') }}
           </button>
         </div>
       </section>
     </div>
     <div class="back" v-if="confirm" @click.self="confirm = ''">
       <section class="dialog">
-        <h3>{{ confirm === 'all' ? '清除本机保存的商品、照片与作品？' : '删除这份作品？' }}</h3>
+        <h3>{{ tr(confirm === 'all' ? '清除本机保存的商品、照片与作品？' : '删除这份作品？') }}</h3>
         <p>
           {{
-            confirm === 'all'
-              ? '尚未同步的资料无法找回，已同步的云端资料会保留。'
-              : syncing
-                ? '删除也会同步到其他设备，无法撤销。'
-                : '此操作不可撤销。'
+            tr(
+              confirm === 'all'
+                ? '尚未同步的资料无法找回，已同步的云端资料会保留。'
+                : syncing
+                  ? '删除也会同步到其他设备，无法撤销。'
+                  : '此操作不可撤销。',
+            )
           }}
         </p>
         <div class="sf-row">
           <div class="grow"></div>
-          <button class="sf-plain" @click="confirm = ''">取消</button
-          ><button class="sf-btn" @click="erase">确认删除</button>
+          <button class="sf-plain" @click="confirm = ''">{{ tr('取消') }}</button
+          ><button class="sf-btn" @click="erase">{{ tr('确认删除') }}</button>
         </div>
       </section>
     </div>
-    <div v-if="full" class="back sf-zoom" role="dialog" aria-label="保存海报" @click.self="full = ''">
-      <strong v-if="mobile">长按下方海报，选择保存图片</strong>
-      <img :src="full" alt="海报大图" />
+    <div v-if="full" class="back sf-zoom" role="dialog" :aria-label="tr('保存海报')" @click.self="full = ''">
+      <strong v-if="mobile">{{ tr('长按下方海报，选择保存图片') }}</strong>
+      <img :src="full" :alt="tr('海报大图')" />
       <div v-if="mobile" class="phone-actions">
-        <a :href="full" :download="draft.title + '-呈光.png'">浏览器下载</a>
+        <a :href="full" :download="draft.title + '-呈光.png'">{{ tr('浏览器下载') }}</a>
         <button
           @click="
             () => {
@@ -1210,10 +1242,10 @@ onMounted(async () => {
             }
           "
         >
-          查看文案
+          {{ tr('查看文案') }}
         </button>
       </div>
-      <button @click="full = ''"><X />关闭</button>
+      <button @click="full = ''"><X />{{ tr('关闭') }}</button>
     </div>
   </div>
 </template>

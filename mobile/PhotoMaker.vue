@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { sampleCopy, sampleMatch } from './ai/sampleCopy'
+import { tr, english, localize } from '../app/pages/locale'
+import { asset, demo } from '../app/pages/runtime'
 import { samplePhoto, artDirection } from '../app/pages/editorial'
 import { load as loadArt } from '../app/pages/poster'
 import { computed, ref, watch, nextTick, onMounted } from 'vue'
@@ -40,6 +43,17 @@ import { checkFrame, identify } from './ai/camera'
 import Poster from '../app/pages/Poster.vue'
 import { combine, cloud, thumbnail, cloudNames, freshen, type Look } from './ai/compose'
 onMounted(arrive)
+onMounted(() => {
+  if (!demo || p.page !== 'home') return
+  const item = new URLSearchParams(location.search).get('item') || ''
+  const id = ['tulips', 'croissant', 'handbag'].indexOf(item)
+  if (id >= 0) {
+    const url = new URL(location.href)
+    url.searchParams.delete('item')
+    history.replaceState(history.state, '', url)
+    void prepare(undefined, '', 6 + id)
+  }
+})
 const shortlist = ref<string[]>([])
 const templates = computed(() =>
   edition.value === 9
@@ -50,7 +64,7 @@ const templates = computed(() =>
         ? ['暖杏', '晴海', '深蓝', '光影', '青茶', '原图']
         : ['朱砂喜礼', '白瓷食集', '黛海金边', '满幅光影', '青瓷家宴', '原图画册'],
 )
-const enabled = document.documentElement.dataset.cloud === 'on'
+const enabled = !demo && document.documentElement.dataset.cloud === 'on'
 const preview = ref(''),
   consent = ref(false),
   ask = ref(false),
@@ -201,12 +215,12 @@ async function fromFile(e: Event) {
   if (f) await prepare(f)
 }
 function voice(text: string) {
-  if (/送礼|礼盒|走亲/.test(text)) return 1
-  if (/推荐|好物|种草/.test(text)) return 2
-  if (/家常|分享|日常/.test(text)) return 0
+  if (/送礼|礼盒|走亲|gift/i.test(text)) return 1
+  if (/推荐|好物|种草|recommend/i.test(text)) return 2
+  if (/家常|分享|日常|everyday/i.test(text)) return 0
   return p.shop.tone ?? 0
 }
-async function prepare(f?: File, text = '', demo = 0) {
+async function prepare(f?: File, text = '', item = 0) {
   if (working.value || saving.value) return
   const n = ++serial
   forgetTrial()
@@ -224,6 +238,7 @@ async function prepare(f?: File, text = '', demo = 0) {
   spec.value = ''
   words.value = ''
   resetSource()
+  lastGenerated = undefined
   lead.value = ''
   editing.value = true
   manual.value = false
@@ -236,14 +251,16 @@ async function prepare(f?: File, text = '', demo = 0) {
   try {
     const image =
       f ||
-      new File([await (await fetch('/demo-' + demo + '.jpg')).blob()], 'demo.jpg', { type: 'image/jpeg' })
+      new File([await (await fetch(asset('/demo-' + item + '.jpg'))).blob()], 'demo.jpg', {
+        type: 'image/jpeg',
+      })
     const data = await photo(image)
     if (n !== serial) return
     src.value = data
     reach(2)
     if (!f) {
       // Example photos already have a catalogue label. Never report them as a successful scan.
-      name.value = examples[demo]
+      name.value = tr(examples[item])
       vision.value = '示例商品'
       shortlist.value = []
       reach(3)
@@ -257,6 +274,17 @@ async function prepare(f?: File, text = '', demo = 0) {
       if (n !== serial) return
       vision.value = '没有看清具体商品'
       proof.value = '图片可能是图表或截图。请换一张商品实拍照，或手动填写名称。'
+      reach(3)
+      recordScan(false, false, '', false)
+      top()
+      return
+    }
+    if (demo) {
+      const match = await sampleMatch(image, examples).catch(() => '')
+      name.value = tr(match)
+      suggestion.value = name.value
+      vision.value = match ? '演示样图，请核对' : '请填写商品名称'
+      proof.value = '体验版仅匹配内置样图。你的照片不会上传，填写品名即可试做。'
       reach(3)
       recordScan(false, false, '', false)
       top()
@@ -380,6 +408,21 @@ function remake(w: Work) {
   const item = p.products.find((v) => v.id === w.productId) ?? productFrom(w, uid())
   if (item) make(item, p.shop.tone ?? w.capture?.tone ?? 0)
 }
+let lastGenerated: { body: string; lead: string } | undefined
+watch(english, () => {
+  if (sourceWork.value || !name.value || (!demo && !example.value)) return
+  if (example.value) {
+    const key = ['郁金香', '可颂', '手袋'].find(
+      (v, i) => v === name.value || ['Tulips', 'Croissant', 'Handbag'][i] === name.value,
+    )
+    if (key) name.value = tr(key)
+  }
+  if (!lastGenerated) return
+  const translated = sampleCopy(name.value, tone.value, variant.value)
+  if (words.value === lastGenerated.body) words.value = translated.body
+  if (lead.value === lastGenerated.lead) lead.value = translated.lead
+  lastGenerated = translated
+})
 async function create(rewrite = false) {
   if (working.value || saving.value || !validate()) return
   if (sourceWork.value && !rewrite) {
@@ -391,7 +434,7 @@ async function create(rewrite = false) {
   savedNote.value = ''
   const n = ++serial
   if (!reusing.value && !trial.value?.made) reach(4)
-  working.value = 'AI 正在写朋友圈…'
+  working.value = demo ? localize('正在生成示例文案…', 'Preparing sample text…') : 'AI 正在写朋友圈…'
   try {
     const suggested =
       rewrite || reusing.value
@@ -405,7 +448,10 @@ async function create(rewrite = false) {
     notice.value = ''
     let output: { lead: string; body: string } | null = null
     let credit = '本机 AI'
-    if (allowCopy.value) {
+    if (demo || (english.value && !allowCopy.value)) {
+      output = sampleCopy(name.value, tone.value, angle)
+      credit = '本机文案'
+    } else if (allowCopy.value) {
       signal = new AbortController()
       const ctl = signal,
         timeout = setTimeout(() => ctl.abort(), 17500)
@@ -441,7 +487,7 @@ async function create(rewrite = false) {
       )
     }
     if (n !== serial) return
-    if (reusing.value || rewrite) {
+    if ((reusing.value || rewrite) && !english.value) {
       output = composeNew(name.value, tone.value, angle, output, [
         words.value,
         ...recent.slice(0, 12).map((w) => w.draft.moments),
@@ -453,6 +499,7 @@ async function create(rewrite = false) {
     model.value = credit
     edition.value = 9
     isAI.value = credit !== '本机文案'
+    lastGenerated = output
     lead.value = output.lead
     words.value = output.body
     manual.value = false
@@ -490,7 +537,7 @@ function fullText() {
   return [
     words.value.trim(),
     [priceLine.value, posterShop.value.name, posterShop.value.contact].filter(Boolean).join('  ·  '),
-    example.value ? '图片为合成示例，仅供体验' : '',
+    example.value ? tr('图片为合成示例，仅供体验') : '',
   ]
     .filter(Boolean)
     .join('\n\n')
@@ -669,11 +716,11 @@ watch(
     @demo="(i, text) => prepare(undefined, text, i)"
     @reuse="(item, text) => make(item, voice(text))"
   >
-    <p v-if="error" role="alert" class="sf-warning">{{ error }}</p>
+    <p v-if="error" role="alert" class="sf-warning">{{ tr(error) }}</p>
   </Landing>
   <div v-else-if="page === 'photo'" class="photo-work" :class="{ 'sea-narrow': editing || working || ask }">
     <div class="sf-heading">
-      <h2>{{ working ? '正在创作' : ask ? '识别商品' : editing ? '确认商品' : '推广作品' }}</h2>
+      <h2>{{ tr(working ? '正在创作' : ask ? '识别商品' : editing ? '确认商品' : '推广作品') }}</h2>
       <div class="grow"></div>
       <button
         :disabled="!!working || saving"
@@ -690,91 +737,104 @@ watch(
           }
         "
       >
-        <Pencil />改资料
+        <Pencil />{{ tr('改资料') }}
       </button>
-      <button :disabled="!!working || saving" @click="blank"><Images />换图</button>
+      <button :disabled="!!working || saving" @click="blank"><Images />{{ tr('换图') }}</button>
     </div>
     <div v-if="working" class="ai-load" role="status">
-      <LoaderCircle class="spin" /><b>{{ working }}</b
-      ><small>{{ consent ? '智谱仅处理你授权的内容' : '本机识别与写作，不向模型上传照片' }}</small>
-      <button v-if="consent" class="text" @click="useLocal">切换到本机</button>
+      <LoaderCircle class="spin" /><b>{{ tr(working) }}</b
+      ><small>{{
+        demo
+          ? localize('演示模式 · 不上传照片', 'Demo · No uploads')
+          : tr(consent ? '智谱仅处理你授权的内容' : '本机识别与写作，不向模型上传照片')
+      }}</small>
+      <button v-if="consent" class="text" @click="useLocal">{{ tr('切换到本机') }}</button>
     </div>
     <div v-else-if="ask" class="ai-guide ai-permit">
-      <img :src="preview" alt="将发送给智谱的商品缩略图" />
-      <h3>让 AI 看看这张商品照？</h3>
-      <p>同意后，智谱 GLM-4V 读取上方缩略图，GLM-4 根据你确认的标准品名和语气写文案。</p>
-      <p>请避开人脸和订单。原片、价格和联系方式不会发给智谱。</p>
-      <button class="sf-btn ai-agree" @click="scan(true)"><Sparkles />同意并识别</button>
-      <button class="sf-plain ai-local" @click="scan(false)"><LockKeyhole />仅在本机处理</button>
+      <img :src="preview" :alt="tr('将发送给智谱的商品缩略图')" />
+      <h3>{{ tr('让 AI 看看这张商品照？') }}</h3>
+      <p>{{ tr('同意后，智谱 GLM-4V 读取上方缩略图，GLM-4 根据你确认的标准品名和语气写文案。') }}</p>
+      <p>{{ tr('请避开人脸和订单。原片、价格和联系方式不会发给智谱。') }}</p>
+      <button class="sf-btn ai-agree" @click="scan(true)"><Sparkles />{{ tr('同意并识别') }}</button>
+      <button class="sf-plain ai-local" @click="scan(false)"><LockKeyhole />{{ tr('仅在本机处理') }}</button>
     </div>
     <template v-else-if="editing">
       <div class="ai-check">
-        <img :src="src" alt="所选商品" />
+        <img :src="src" :alt="tr('所选商品')" />
         <div>
-          <b><ScanLine />{{ vision }}</b>
+          <b><ScanLine />{{ tr(vision) }}</b>
           <p>
-            {{ example ? '合成示例。' : ''
+            {{ tr(example ? '合成示例。' : '')
             }}{{
-              proof ||
-              (consent ? '请核对商品名称，也可以直接修改。' : '本机仅能识别部分干货，其他商品请手填品名。')
+              tr(
+                proof ||
+                  (consent
+                    ? '请核对商品名称，也可以直接修改。'
+                    : '本机仅能识别部分干货，其他商品请手填品名。'),
+              )
             }}
           </p>
         </div>
       </div>
       <div class="ai-note" v-if="notice">
-        {{ notice }}<button class="text" v-if="consent" @click="scan(true)">重试识图</button>
+        {{ tr(notice) }}<button class="text" v-if="consent" @click="scan(true)">{{ tr('重试识图') }}</button>
       </div>
       <div class="ai-choice" v-if="shortlist.length">
         <button class="sf-plain" v-for="candidate in shortlist" @click="name = candidate">
-          可能是{{ candidate }}
+          {{ tr('可能是') }}{{ tr(candidate) }}
         </button>
       </div>
       <div class="ai-choice" v-if="other">
-        <button class="sf-plain" @click="name = suggestion">云端 · {{ suggestion }}</button
-        ><button class="sf-plain" @click="name = other">本机 · {{ other }}</button>
+        <button class="sf-plain" @click="name = suggestion">{{ tr('云端 ·') }}{{ tr(suggestion) }}</button
+        ><button class="sf-plain" @click="name = other">{{ tr('本机 ·') }}{{ tr(other) }}</button>
       </div>
 
       <form class="ai-form" @submit.prevent="create(false)">
         <label
-          >商品名称<input
+          >{{ tr('商品名称')
+          }}<input
             class="ai-name"
             v-model.trim="name"
             maxlength="14"
-            placeholder="例如 郁金香、可颂、手袋"
+            :placeholder="tr('例如 郁金香、可颂、手袋')"
         /></label>
         <details class="sea-adjust" :open="!!(spec || price)">
-          <summary>规格与售价 <small>选填</small></summary>
+          <summary>
+            {{ tr('规格与售价') }}<small>{{ tr('选填') }}</small>
+          </summary>
           <div class="ai-fields">
             <label
-              >规格（选填）<input
+              >{{ tr('规格（选填）')
+              }}<input
                 class="ai-spec"
                 maxlength="16"
-                placeholder="如 玫瑰粉 / 中号"
+                :placeholder="tr('如 玫瑰粉 / 中号')"
                 v-model.trim="spec"
             /></label>
             <label
-              >售价（选填）<input
+              >{{ tr('售价（选填）')
+              }}<input
                 class="ai-price"
                 inputmode="decimal"
-                placeholder="元，留空可询价"
+                :placeholder="tr('元，留空可询价')"
                 v-model.trim="price"
             /></label>
           </div>
         </details>
-        <b>朋友圈语气</b>
+        <b>{{ tr('朋友圈语气') }}</b>
         <div class="ai-voices">
           <button type="button" :class="{ chosen: i === tone }" v-for="(v, i) in voices" @click="tone = i">
-            {{ v }}
+            {{ tr(v) }}
           </button>
         </div>
-        <small v-if="allowCopy">智谱将使用确认的标准品名和语气写文案。</small>
-        <div v-if="error" role="alert" class="sf-warning">{{ error }}</div>
+        <small v-if="allowCopy">{{ tr('智谱将使用确认的标准品名和语气写文案。') }}</small>
+        <div v-if="error" role="alert" class="sf-warning">{{ tr(error) }}</div>
         <label v-if="!example && !reusing" class="archive-choice">
           <input type="checkbox" v-model="saveWithCreation" />
-          {{ savedProduct ? '生成后把海报存入历史' : '同时保存商品和海报到本机' }}
+          {{ tr(savedProduct ? '生成后把海报存入历史' : '同时保存商品和海报到本机') }}
         </label>
         <button class="sf-btn ai-create" :disabled="saving || !name.trim()">
-          <Sparkles />生成海报和文案
+          <Sparkles />{{ tr('生成海报和文案') }}
         </button>
         <button
           v-if="!example && (!saveWithCreation || savedProduct)"
@@ -783,29 +843,35 @@ watch(
           :disabled="saving || !name.trim()"
           @click="saveProduct"
         >
-          <BookOpen />{{ savedProduct ? '更新我的商品' : '先存到我的商品' }}
+          <BookOpen />{{ tr(savedProduct ? '更新我的商品' : '先存到我的商品') }}
         </button>
-        <small v-if="!example" class="local-hint">下次从首页做新版。已开启同步的资料会备份到云端。</small>
-        <button v-if="manual" type="button" class="sf-plain ai-own" @click="own">自己写文案</button>
+        <small v-if="!example" class="local-hint">{{
+          demo
+            ? localize('演示数据仅保存在此浏览器。', 'Demo data stays in this browser.')
+            : tr('下次从首页做新版。已开启同步的资料会备份到云端。')
+        }}</small>
+        <button v-if="manual" type="button" class="sf-plain ai-own" @click="own">
+          {{ tr('自己写文案') }}
+        </button>
       </form>
       <details v-if="trial && !example" class="sea-feedback">
-        <summary>反馈识别结果</summary>
+        <summary>{{ tr('反馈识别结果') }}</summary>
         <Feedback step="scan" />
       </details>
     </template>
     <template v-else>
       <div class="from-archive" v-if="sourceWork">
         <span
-          >{{ sourceWork.shopSnapshot ? '历史版本 · 含当时的店铺资料' : '历史版本 · 使用当前店铺资料'
-          }}<small>请核对价格和联系方式</small></span
+          >{{ tr(sourceWork.shopSnapshot ? '历史版本 · 含当时的店铺资料' : '历史版本 · 使用当前店铺资料')
+          }}<small>{{ tr('请核对价格和联系方式') }}</small></span
         >
         <button class="sf-plain" v-if="!example" @click="remake(sourceWork)" :disabled="saving">
-          <RefreshCw />做个新版
+          <RefreshCw />{{ tr('做个新版') }}
         </button>
       </div>
       <div class="ai-output">
         <div class="ai-art">
-          <button class="ai-preview" aria-label="放大海报" @click="zoom()">
+          <button class="ai-preview" :aria-label="tr('放大海报')" @click="zoom()">
             <Poster
               ref="poster"
               :draft="sheet"
@@ -816,12 +882,12 @@ watch(
           </button>
           <details class="sea-adjust sea-looks">
             <summary>
-              换版式 <small>{{ templates[style] }}</small>
+              {{ tr('换版式') }}<small>{{ tr(templates[style]) }}</small>
             </summary>
             <div class="ai-picker">
               <button
                 v-for="(t, i) in templates"
-                :aria-label="t"
+                :aria-label="tr(t)"
                 :aria-pressed="i === style"
                 :class="{ selected: i === style }"
                 @click="style = i"
@@ -832,24 +898,28 @@ watch(
                   :images="currentImages"
                   :shop="posterShop"
                   :width="132"
-                /><span>{{ t }}</span>
+                /><span>{{ tr(t) }}</span>
               </button>
             </div>
           </details>
         </div>
         <div class="ai-content">
           <div class="sf-row">
-            <h3>朋友圈文案</h3>
+            <h3>{{ tr('朋友圈文案') }}</h3>
             <div class="grow"></div>
             <button class="text ai-rewrite" :disabled="saving" @click="create(true)">
-              <RefreshCw />换一版
+              <RefreshCw />{{ tr('换一版') }}
             </button>
           </div>
           <small
-            >{{ example ? '示例图 · ' : '' }}{{ isAI || model === '本机文案' ? model + ' · ' : ''
-            }}{{ aiLabel }} · 可直接编辑</small
+            >{{ tr(example ? '示例图 · ' : '')
+            }}{{
+              demo
+                ? localize('演示文案 · ', 'Demo copy · ')
+                : tr(isAI || model === '本机文案' ? model + ' · ' : '')
+            }}{{ tr(aiLabel) }}{{ tr('· 可直接编辑') }}</small
           >
-          <p v-if="notice" class="ai-note" role="status">{{ notice }}</p>
+          <p v-if="notice" class="ai-note" role="status">{{ tr(notice) }}</p>
           <textarea
             class="ai-copy"
             v-model="words"
@@ -863,46 +933,49 @@ watch(
               )
             "
             maxlength="600"
-            aria-label="朋友圈文案"
+            :aria-label="tr('朋友圈文案')"
           ></textarea>
           <p class="ai-info" v-if="priceLine || posterShop.name || posterShop.contact">
-            {{ [priceLine, posterShop.name, posterShop.contact].filter(Boolean).join(' · ')
-            }}<small>复制时一并附上</small>
+            {{ tr([priceLine, posterShop.name, posterShop.contact].filter(Boolean).join(' · '))
+            }}<small>{{ tr('复制时一并附上') }}</small>
           </p>
           <button
             class="sf-btn ai-post"
             :disabled="locked || !words.trim() || publishing"
             @click="readyToPost"
           >
-            <Copy />复制文案并打开海报
+            <Copy />{{ tr('复制文案并打开海报') }}
           </button>
           <button class="text ai-copy-btn" :disabled="!words.trim()" @click="copy()">
-            <Copy />仅复制文案
+            <Copy />{{ tr('仅复制文案') }}
           </button>
           <div class="ai-buttons">
             <button class="sf-plain" :disabled="locked || saving || !words.trim()" @click="save()">
-              <BookOpen />{{ saving ? '保存中' : savedId ? '另存一份' : '存到店铺' }}
+              <BookOpen />{{ tr(saving ? '保存中' : savedId ? '另存一份' : '存到店铺') }}
             </button>
             <button class="sf-plain ai-export" :disabled="locked" @click="zoom(true)">
-              <Download />保存海报
+              <Download />{{ tr('保存海报') }}
             </button>
           </div>
           <div class="save-tip" v-if="!example || savedNote" role="status">
-            <span v-if="savedNote">{{ savedNote }}</span>
-            <span v-else-if="!savedProduct && !savedId">存到店铺后，首页可以用这款商品做新版。</span>
-            <span v-else-if="savedProduct">{{ priceLine || '欢迎询价' }} · 请核对售价</span>
+            <span v-if="savedNote">{{ tr(savedNote) }}</span>
+            <span v-else-if="!savedProduct && !savedId">{{
+              tr('存到店铺后，首页可以用这款商品做新版。')
+            }}</span>
+            <span v-else-if="savedProduct">{{ tr(priceLine || '欢迎询价') }}{{ tr('· 请核对售价') }}</span>
             <button v-if="savedNote && savedId && !saveFailed" @click="emit('go', 'history')">
-              查看历史
+              {{ tr('查看历史') }}
             </button>
             <button v-else-if="!savedProduct && savedId && !example" @click="saveProduct" :disabled="saving">
-              加入我的商品
+              {{ tr('加入我的商品') }}
             </button>
           </div>
           <label v-if="example" class="sf-plain try-own"
-            ><ImagePlus />换成我店里的商品照<input
+            ><ImagePlus />{{ tr('换成我店里的商品照')
+            }}<input
               type="file"
               accept="image/*"
-              aria-label="换成我店里的商品照"
+              :aria-label="tr('换成我店里的商品照')"
               hidden
               @change="fromFile"
           /></label>
@@ -922,18 +995,21 @@ watch(
                 ),
               )
             "
-            aria-label="手动复制全文"
+            :aria-label="tr('手动复制全文')"
           ></textarea>
-          <p v-if="error" role="alert" class="sf-warning">{{ error }}</p>
+          <p v-if="error" role="alert" class="sf-warning">{{ tr(error) }}</p>
           <details class="sea-adjust">
-            <summary>编辑海报副标题</summary>
+            <summary>{{ tr('编辑海报副标题') }}</summary>
             <label
-              >海报副标题<input v-model="lead" maxlength="36" placeholder="可选，自定义海报上的一句话"
+              >{{ tr('海报副标题')
+              }}<input v-model="lead" maxlength="36" :placeholder="tr('可选，自定义海报上的一句话')"
             /></label>
           </details>
-          <p class="ai-note">{{ example ? '合成示例仅供试用。' : '' }}发布前请核对商品信息与售价。</p>
+          <p class="ai-note">
+            {{ tr(example ? '合成示例仅供试用。' : '') }}{{ tr('发布前请核对商品信息与售价。') }}
+          </p>
           <details class="sea-feedback" v-if="trial?.made">
-            <summary>这版你会发吗？</summary>
+            <summary>{{ tr('这版你会发吗？') }}</summary>
             <Feedback step="post" />
           </details>
         </div>
@@ -942,16 +1018,16 @@ watch(
     <div
       class="back sf-zoom ai-zoom"
       role="dialog"
-      aria-label="保存图片"
+      :aria-label="tr('保存图片')"
       v-if="dialog"
       @click.self="dialog = ''"
     >
-      <strong>{{ combined ? '文案已复制 · 长按保存海报' : '长按下方海报，选择保存图片' }}</strong
-      ><img :src="dialog" alt="高清海报" />
-      <small v-if="combined" class="ai-wechat">去朋友圈选图，粘贴文案后发布</small>
+      <strong>{{ tr(combined ? '文案已复制 · 长按保存海报' : '长按下方海报，选择保存图片') }}</strong
+      ><img :src="dialog" :alt="tr('高清海报')" />
+      <small v-if="combined" class="ai-wechat">{{ tr('去朋友圈选图，粘贴文案后发布') }}</small>
       <div class="phone-actions">
-        <a :href="dialog" :download="name + '-呈光.png'">浏览器下载</a
-        ><button @click="dialog = ''"><X />关闭</button>
+        <a :href="dialog" :download="name + localize('-呈光.png', '-Chenguang.png')">{{ tr('浏览器下载') }}</a
+        ><button @click="dialog = ''"><X />{{ tr('关闭') }}</button>
       </div>
     </div>
   </div>

@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { tr, english, localize, switchLanguage } from '../app/pages/locale'
+import { asset, demo } from '../app/pages/runtime'
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import {
   History,
@@ -47,16 +49,36 @@ function choose(key?: string) {
     "
   >
     <button v-if="page === 'home'" class="sea-brand" @click="emit('go', 'home')">
-      <img src="/light.webp" alt="" />呈光<span>AI</span>
+      <img :src="asset('/light.webp')" alt="" />{{ tr('呈光') }}<span>AI</span>
     </button>
-    <button v-else class="sea-back" @click="emit('go', 'home')"><ArrowLeft />返回创作</button>
+    <button v-else class="sea-back" @click="emit('go', 'home')"><ArrowLeft />{{ tr('返回创作') }}</button>
     <span class="grow"></span>
-    <button v-if="page !== 'history'" class="sea-history" @click="emit('go', 'history')">
-      <History />历史作品
+    <a
+      v-if="demo"
+      class="demo-home"
+      :href="english ? '../?lang=en' : '../'"
+      :aria-label="localize('返回官网', 'Back to website')"
+      >{{ localize('官网', 'Site') }}</a
+    >
+    <button
+      class="sea-lang"
+      id="lang"
+      @click="switchLanguage"
+      :aria-label="localize('Switch to English', '切换为中文')"
+    >
+      {{ localize('EN', '中文') }}
+    </button>
+    <button
+      v-if="page !== 'history'"
+      class="sea-history"
+      :aria-label="tr('历史作品')"
+      @click="emit('go', 'history')"
+    >
+      <History /><span>{{ tr('历史作品') }}</span>
     </button>
     <button
       class="sea-more"
-      aria-label="更多工具"
+      :aria-label="tr('更多工具')"
       aria-controls="sea-tools"
       :aria-expanded="open"
       @click="open = !open"
@@ -65,13 +87,13 @@ function choose(key?: string) {
     </button>
     <template v-if="open">
       <div class="sea-scrim" @click="close"></div>
-      <nav id="sea-tools" aria-label="经营工具">
+      <nav id="sea-tools" :aria-label="tr('经营工具')">
         <button v-for="[key, title, Icon] in items" :key="key" @click="choose(key)">
-          <component :is="Icon" />{{ title }}
+          <component :is="Icon" />{{ tr(title) }}
         </button>
-        <button @click="choose()"><Share2 />分享试用</button>
+        <button @click="choose()"><Share2 />{{ tr('分享试用') }}</button>
         <details>
-          <summary><Settings2 />试用与隐私</summary>
+          <summary><Settings2 />{{ tr('试用与隐私') }}</summary>
           <Feedback step="settings" />
         </details>
       </nav>

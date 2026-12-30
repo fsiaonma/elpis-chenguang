@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { demo } from '../app/pages/runtime'
+import { tr, english, localize } from '../app/pages/locale'
 import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import { PencilLine, RefreshCw, Sparkles, Camera, Image as Picture } from 'lucide-vue-next'
 import Showcase from './Showcase.vue'
@@ -53,11 +55,17 @@ function submit() {
   const saved = props.products
     .filter((p) => text.includes(p.name))
     .sort((a, b) => b.name.length - a.name.length)
-  const matches = examples.map((name, i) => (text.includes(name) ? i : -1)).filter((i) => i >= 0)
+  const matches = examples
+    .map((name, i) => (text.includes(name) || text.toLowerCase().includes(tr(name).toLowerCase()) ? i : -1))
+    .filter((i) => i >= 0)
   if (matches.length > 1 || saved.length > 1) hint.value = '一次选一款商品，或从「我的商品」选中具体规格'
   else if (saved[0]) emit('reuse', saved[0], text)
   else if (matches.length) emit('demo', matches[0], text)
-  else hint.value = '给这款商品配张照片吧。也可以试试' + examples.slice(6).join('、') + '的示例图。'
+  else
+    hint.value = localize(
+      '给这款商品配张照片吧。也可以试试郁金香、可颂、手袋的示例图。',
+      'Add a photo or try tulips, croissant or handbag.',
+    )
 }
 </script>
 <template>
@@ -70,50 +78,52 @@ function submit() {
   >
     <div class="studio-intro">
       <h1>
-        把商品照<wbr /><span
-          >变成海报<svg aria-hidden="true" viewBox="0 0 258 20" preserveAspectRatio="none">
+        {{ tr('把商品照') }}<wbr /><span
+          >{{ tr('变成海报')
+          }}<svg aria-hidden="true" viewBox="0 0 258 20" preserveAspectRatio="none">
             <path d="M3 16Q110 -6 253 9Q154 4 29 18Z" fill="currentColor" /></svg
         ></span>
       </h1>
-      <p>AI 自动排版，配好朋友圈文案</p>
+      <p>{{ tr('AI 自动排版，配好朋友圈文案') }}</p>
     </div>
-    <Showcase ref="show" :busy="busy" @demo="(i) => emit('demo', i, prompt)" />
+    <Showcase :key="String(english)" ref="show" :busy="busy" @demo="(i) => emit('demo', i, prompt)" />
     <form class="sea-box" @submit.prevent="submit">
       <div class="photo-actions">
         <label
-          ><Camera /><span>拍照创作</span
+          ><Camera /><span>{{ tr('拍照创作') }}</span
           ><input
             type="file"
-            aria-label="拍照做海报"
+            :aria-label="tr('拍照做海报')"
             accept="image/*"
             capture="environment"
             :disabled="busy"
             @change="select($event.target as HTMLInputElement)"
         /></label>
         <label
-          ><Picture /><span class="album-name">从相册选</span><span class="upload-name">上传商品照</span
+          ><Picture /><span class="album-name">{{ tr('从相册选') }}</span
+          ><span class="upload-name">{{ tr('上传商品照') }}</span
           ><input
             type="file"
             ref="album"
-            aria-label="从相册选"
+            :aria-label="tr('从相册选')"
             accept="image/*"
             :disabled="busy"
             @change="select($event.target as HTMLInputElement)"
         /></label>
         <button type="button" class="try-once" @click="show?.tryActive()" :disabled="busy">
-          <Sparkles />试做示例
+          <Sparkles />{{ tr('试做示例') }}
         </button>
       </div>
       <div class="brief-line">
         <button type="button" :aria-expanded="expanded" aria-controls="brief" @click="toggleBrief">
-          <PencilLine />{{ expanded ? '收起要求' : prompt ? '已添加要求' : '补充创作要求' }}
+          <PencilLine />{{ tr(expanded ? '收起要求' : prompt ? '已添加要求' : '补充创作要求') }}
         </button>
-        <span>支持拖入或粘贴图片</span>
+        <span>{{ tr('支持拖入或粘贴图片') }}</span>
       </div>
       <div v-show="expanded" id="brief">
         <textarea
           ref="field"
-          aria-label="推广需求"
+          :aria-label="tr('推广需求')"
           v-model="prompt"
           @input="hint = ''"
           rows="2"
@@ -125,22 +135,30 @@ function submit() {
             ($event.preventDefault(), submit())
           "
           @keydown.esc="toggleBrief"
-          placeholder="例如「郁金香，日常分享」或「手袋，送礼」"
+          :placeholder="tr('例如「郁金香，日常分享」或「手袋，送礼」')"
         ></textarea>
         <button type="submit" :disabled="busy">
-          <Sparkles />{{ prompt.trim() ? '生成海报和文案' : '选择商品照' }}
+          <Sparkles />{{ tr(prompt.trim() ? '生成海报和文案' : '选择商品照') }}
         </button>
       </div>
-      <p role="status" v-if="hint" class="sea-hint">{{ hint }}</p>
+      <p role="status" v-if="hint" class="sea-hint">{{ tr(hint) }}</p>
+      <small v-if="demo" class="demo-note">{{
+        localize(
+          '演示模式 · 模拟识别和文案，照片与数据仅留在此浏览器',
+          'Demo · Simulated AI. Photos and data stay in this browser.',
+        )
+      }}</small>
       <slot />
       <div v-if="main" class="sea-daily">
         <button type="button" class="daily-make" :disabled="busy" @click="emit('reuse', main, prompt)">
           <img :src="main.image" alt="" /><span>{{ main.name }}</span
-          ><Sparkles />生成今日推广
+          ><Sparkles />{{ tr('生成今日推广') }}
         </button>
-        <button type="button" v-if="products.length > 1" @click="cycle"><RefreshCw />换一款</button>
+        <button type="button" v-if="products.length > 1" @click="cycle">
+          <RefreshCw />{{ tr('换一款') }}
+        </button>
       </div>
     </form>
-    <div v-if="dragging" class="drop-curtain">松开图片，开始创作</div>
+    <div v-if="dragging" class="drop-curtain">{{ tr('松开图片，开始创作') }}</div>
   </div>
 </template>

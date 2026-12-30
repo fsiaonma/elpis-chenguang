@@ -6,7 +6,7 @@
 
 **一张商品照，一张海报，一条能改成自己口吻的朋友圈。**
 
-[官网](https://fsiaonma.github.io/elpis-chenguang/) · [交互示例](https://fsiaonma.github.io/elpis-chenguang/demo/) · [手机体验](https://seaflow-h5.active-moth-0679.chatgpt.site/) · [快速开始](#快速开始) · [安装与部署](guides/DEPLOYMENT.zh-CN.md)
+[官网](https://fsiaonma.github.io/elpis-chenguang/) · [在线体验](https://fsiaonma.github.io/elpis-chenguang/demo/) · [正式应用](https://seaflow-h5.active-moth-0679.chatgpt.site/) · [快速开始](#快速开始) · [安装与部署](guides/DEPLOYMENT.zh-CN.md)
 
 [English](README.md) · **简体中文**
 
@@ -17,6 +17,8 @@
 | ![郁金香花影版](docs/images/tulips-preview.png) | ![可颂封面版](docs/images/croissant-preview.png) | ![手袋留白版](docs/images/handbag-preview.png) |
 
 呈光 AI 帮小店把实拍图做成朋友圈推广内容。核对品名、选语气，就能看到海报和配文。商家可以改文字、换版式、保存到自己的商品库，下次上新时再用。发布前由本人确认。
+
+[在线体验](https://fsiaonma.github.io/elpis-chenguang/demo/)和本机手机版共用 Vue 组件、商品库、历史作品、画布和导出逻辑。默认中文，点顶部 EN 可切换英文。体验版使用内置商品和模拟文案，自己的照片可手填品名。演示登录、反馈和备份只在当前浏览器模拟，不能跨设备恢复，请勿输入真实恢复码。
 
 ## 快速开始
 
@@ -36,7 +38,7 @@ npm run start:phone
 
 ### 可颂配咖啡
 
-1. 打开[烘焙示例](https://fsiaonma.github.io/elpis-chenguang/demo/?item=croissant)，切换「原图」和「海报」。改写最后一句，点「复制文案」和「下载海报」，得到 1200 × 1600 的 PNG。示例使用合成图片和预先生成的作品，文字修改只在当前页面生效。
+1. 打开[烘焙示例](https://fsiaonma.github.io/elpis-chenguang/demo/?item=croissant)，页面会调用手机版的画布排版。点「换版式」选「封面」，改写文案，点「复制文案并打开海报」，再长按图片或点「浏览器下载」，保存 1200 × 1600 的 PNG。
 2. 在[手机版](https://seaflow-h5.active-moth-0679.chatgpt.site/)选择一张实拍图，或下载[可颂样图](docs/images/croissant.jpg)试做。若出现授权提示，可以选「仅在本机处理」。核对或手填「可颂」，规格、售价可留空。
 3. 选「日常分享」，点「生成海报和文案」。展开「换版式」选择「封面」，按当天实际情况修改文案。
 4. 点「复制文案并打开海报」，长按存图。在微信朋友圈选图，粘贴文字并确认发布。

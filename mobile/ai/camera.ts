@@ -37,6 +37,7 @@ export async function checkFrame(url: string) {
 
 let current: Worker | undefined
 export async function identify(url: string, candidates?: (names: string[]) => void) {
+  if (typeof __CHENGUANG_DEMO__ !== 'undefined' && __CHENGUANG_DEMO__) throw Error('Model disabled in demo')
   const img = new Image()
   img.src = url
   await img.decode()

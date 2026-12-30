@@ -1,8 +1,10 @@
+import { storageKey, demo } from '../app/pages/runtime'
+import { requestService } from './service'
 import { ref } from 'vue'
 import { visionNames } from './ai/compose'
 import channels from './channels.json'
 const qa = new URLSearchParams(location.search).get('qa') === '1'
-const slot = 'sf-feedback-v8' + (qa ? '-qa' : '')
+const slot = storageKey('sf-feedback-v8') + (qa ? '-qa' : '')
 function randomId() {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (n) => n.toString(16).padStart(2, '0')).join(
     '',
@@ -91,7 +93,7 @@ async function transmit(id: string, snapshot: { step: number; kind: Kind }, retr
   const ctl = new AbortController(),
     timer = window.setTimeout(() => ctl.abort(), 8000)
   try {
-    const r = await fetch('/api/journey', {
+    const r = await requestService('/api/journey', {
       method: 'POST',
       credentials: 'omit',
       redirect: 'error',
@@ -242,7 +244,7 @@ export async function sync(explicit = false) {
   const ctl = new AbortController()
   const timer = window.setTimeout(() => ctl.abort(), 8500)
   try {
-    const r = await fetch('/api/trial', {
+    const r = await requestService('/api/trial', {
       method: 'POST',
       credentials: 'omit',
       redirect: 'error',

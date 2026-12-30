@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { demo } from '../app/pages/runtime'
+import { tr, localize } from '../app/pages/locale'
 import { ref } from 'vue'
 import { Copy, CloudUpload, KeyRound, MessageCircle, Check } from 'lucide-vue-next'
 import { newCode, displayCode, openBackup, inWeChat, wxOrigin, notice, startWx } from './access'
@@ -76,50 +78,84 @@ async function enter(wx = false) {
       <span><CloudUpload /></span>
       <div>
         <h3>
-          {{ panel === 'new' ? '保存你的恢复码' : panel === 'restore' ? '找回云端店铺' : '换机与云备份' }}
+          {{ tr(panel === 'new' ? '保存你的恢复码' : panel === 'restore' ? '找回云端店铺' : '换机与云备份') }}
         </h3>
-        <p v-if="!panel">店铺、商品和海报，换手机也能找回。</p>
+        <p v-if="!panel">
+          {{
+            demo
+              ? localize(
+                  '模拟备份只在此浏览器有效，无法跨设备恢复。',
+                  'Demo backups work only in this browser.',
+                )
+              : tr('店铺、商品和海报，换手机也能找回。')
+          }}
+        </p>
       </div>
     </div>
     <template v-if="!panel">
       <button v-if="viaWx" class="action wx" @click="enter(true)" :disabled="loading">
-        <MessageCircle />微信一键登录
+        <MessageCircle />{{ tr('微信一键登录') }}
       </button>
-      <p v-if="viaWx" class="note">只用微信标识找回店铺，不读取昵称和头像。</p>
+      <p v-if="viaWx" class="note">{{ tr('只用微信标识找回店铺，不读取昵称和头像。') }}</p>
       <div class="choices">
         <button class="action" :class="{ second: viaWx }" @click="show('new')" :disabled="loading">
-          创建云备份
+          {{ demo ? localize('模拟备份', 'Demo backup') : tr('创建云备份') }}
         </button>
-        <button class="action second" :disabled="loading" @click="show('restore')">用恢复码找回</button>
+        <button class="action second" :disabled="loading" @click="show('restore')">
+          {{ tr('用恢复码找回') }}
+        </button>
       </div>
-      <p class="note">恢复码无需注册。原有账号可继续登录。</p>
-      <a class="old-login" :href="login" target="_top">使用 ChatGPT 账号登录</a>
+      <p class="note">
+        {{
+          demo
+            ? localize('请勿使用真实账号或恢复码。', 'Use only demo data and codes.')
+            : tr('恢复码无需注册。原有账号可继续登录。')
+        }}
+      </p>
+      <a class="old-login" :href="login" target="_top">{{
+        demo ? localize('体验模拟登录', 'Try demo sign-in') : tr('使用 ChatGPT 账号登录')
+      }}</a>
     </template>
     <template v-else>
       <template v-if="panel === 'new'">
         <p class="note">
-          请另存到手机的密码管理器。持码人能查看、修改和删除资料。恢复码只显示这一次，丢失无法补发。
+          {{
+            demo
+              ? localize(
+                  '仅供体验，请保留演示恢复码以便在当前浏览器中试用恢复。',
+                  'Keep this example code to test recovery in this browser only.',
+                )
+              : tr(
+                  '请另存到手机的密码管理器。持码人能查看、修改和删除资料。恢复码只显示这一次，丢失无法补发。',
+                )
+          }}
         </p>
         <div class="keybox">
           <output>{{ code }}</output>
           <button @click="copy">
-            <Check v-if="copied" /><Copy v-else />{{ copied ? '已复制' : '复制恢复码' }}
+            <Check v-if="copied" /><Copy v-else />{{ tr(copied ? '已复制' : '复制恢复码') }}
           </button>
         </div>
-        <p class="note" v-if="info">将导入「{{ info }}」，访客副本留在本机。</p>
+        <p class="note" v-if="info">{{ tr('将导入「') }}{{ info }}{{ tr('」，访客副本留在本机。') }}</p>
         <p class="note">
-          同步店铺资料、二维码、商品照片、海报与文案，删除也会同步。成本、库存和询单留在本机。
+          {{ tr('同步店铺资料、二维码、商品照片、海报与文案，删除也会同步。成本、库存和询单留在本机。') }}
         </p>
         <label class="ack"
-          ><input type="checkbox" v-model="saved" />已另存恢复码，同意在这台设备自动同步</label
+          ><input type="checkbox" v-model="saved" />{{ tr('已另存恢复码，同意在这台设备自动同步') }}</label
         >
       </template>
       <template v-else>
-        <p class="note">输入旧手机创建备份时保存的恢复码。可以先核对云端店铺，再决定是否恢复。</p>
+        <p class="note">
+          {{
+            demo
+              ? localize('输入本浏览器生成的演示恢复码。', 'Enter the demo code created in this browser.')
+              : tr('输入旧手机创建备份时保存的恢复码。可以先核对云端店铺，再决定是否恢复。')
+          }}
+        </p>
         <div class="entry">
           <KeyRound /><input
-            aria-label="恢复码"
-            placeholder="粘贴 32 位恢复码"
+            :aria-label="tr('恢复码')"
+            :placeholder="tr('粘贴 32 位恢复码')"
             v-model.trim="code"
             maxlength="64"
             type="password"
@@ -127,22 +163,24 @@ async function enter(wx = false) {
             @keydown.enter.prevent="enter()"
           />
         </div>
-        <p class="note">本机会记住访问权限。共用设备使用后请退出。</p>
+        <p class="note">{{ tr('本机会记住访问权限。共用设备使用后请退出。') }}</p>
       </template>
       <button class="action" :disabled="loading || (panel === 'new' ? !saved : !code)" @click="enter()">
         {{
-          loading
-            ? '正在核对云端'
-            : panel === 'new'
-              ? info
-                ? '导入并开启同步'
-                : '开启云同步'
-              : '查找我的店铺'
+          tr(
+            loading
+              ? '正在核对云端'
+              : panel === 'new'
+                ? info
+                  ? '导入并开启同步'
+                  : '开启云同步'
+                : '查找我的店铺',
+          )
         }}
       </button>
-      <button class="cancel" :disabled="loading" @click="cancel">取消</button>
+      <button class="cancel" :disabled="loading" @click="cancel">{{ tr('取消') }}</button>
     </template>
-    <p role="alert" v-if="error">{{ error }}</p>
+    <p role="alert" v-if="error">{{ tr(error) }}</p>
   </div>
 </template>
 <style scoped>

@@ -1,12 +1,13 @@
+import { asset } from './runtime'
 import { editorial } from './editorial.ts'
 import { mobile } from './platform.ts'
 import type { PublicDraft } from '../modules/sea/marketing'
 import type { Shop } from './library.ts'
 import { yuan, seed } from '../modules/sea/core.ts'
 export const templates = ['月满人家', '海风小集', '山海珍礼', '周末鲜报', '一席家宴', '渔港手记']
-export const catalog = '/studio/catalog.png',
-  gift = '/studio/gift.png',
-  coast = '/studio/coast.png'
+export const catalog = asset('/studio/catalog.png'),
+  gift = asset('/studio/gift.png'),
+  coast = asset('/studio/coast.png')
 export const source = (n: string) => {
   const i = seed.findIndex((l) => l.name === n)
   return i < 0 ? '' : catalog + '#' + i
@@ -20,7 +21,7 @@ export function load(src: string) {
     await img.decode()
     return img
   }
-  if (!url.startsWith('/studio/')) return loadImage()
+  if (!url.startsWith(asset('/studio/'))) return loadImage()
   if (!cached.has(url))
     cached.set(
       url,
@@ -626,7 +627,7 @@ export async function render(
     ctx.drawImage(qr, 1037 - (qr.width * k) / 2, 1465 - (qr.height * k) / 2, qr.width * k, qr.height * k)
   }
   const mark = [
-    d.photoCard?.example || used.some((u) => u.startsWith('/studio/')) ? '图片为示意图' : '',
+    d.photoCard?.example || used.some((u) => u.startsWith(asset('/studio/'))) ? '图片为示意图' : '',
     d.photoCard?.ai ? 'AI 辅助创作' : shop.watermark ? (mobile ? '呈光制作' : '呈光 AI 制作') : '',
   ]
     .filter(Boolean)

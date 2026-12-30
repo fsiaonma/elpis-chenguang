@@ -1,3 +1,4 @@
+import { requestService } from './service'
 import { backupHeaders } from './access'
 import { accountId, type Work, type LibraryData } from '../app/pages/library'
 type SafeWork = Omit<Work, 'prompt' | 'ids' | 'count' | 'photoKeys' | 'archived'>
@@ -60,7 +61,7 @@ async function request(path: string, method = 'GET', body?: string, revision?: n
   const ctl = new AbortController(),
     timer = setTimeout(() => ctl.abort(), 45000)
   try {
-    const response = await fetch('/api/vault' + path, {
+    const response = await requestService('/api/vault' + path, {
       method,
       signal: ctl.signal,
       body,

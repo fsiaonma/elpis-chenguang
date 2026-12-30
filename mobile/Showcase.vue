@@ -1,13 +1,22 @@
 <script setup lang="ts">
+import { tr } from '../app/pages/locale'
+import { asset, demo } from '../app/pages/runtime'
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { MousePointerClick } from 'lucide-vue-next'
 import { artDirection, samplePhoto } from '../app/pages/editorial'
 import { render, load } from '../app/pages/poster'
-import { examples, retailCopy } from './ai/retail'
+import { sampleCopy } from './ai/sampleCopy'
+import { examples } from './ai/retail'
 const props = defineProps<{ busy: boolean }>()
 const emit = defineEmits<{ demo: [number] }>()
-const slides = [6, 7, 8].map((index) => ({ index, name: examples[index], photo: '/demo-' + index + '.jpg' }))
-const active = ref(0)
+const slides = [6, 7, 8].map((index) => ({
+  index,
+  name: examples[index],
+  photo: asset('/demo-' + index + '.jpg'),
+}))
+const slug = new URLSearchParams(location.search).get('item') || ''
+const initial = ['tulips', 'croissant', 'handbag'].indexOf(slug)
+const active = ref(Math.max(0, initial))
 const gallery = ref<HTMLElement>()
 const loaded = ref([false, false, false])
 const delta = (i: number) => (i - active.value + 3) % 3
@@ -47,8 +56,8 @@ onMounted(() => {
   const canvases = gallery.value!.querySelectorAll('canvas')
   slides.forEach(({ name, photo }, i) => {
     const draft = {
-      title: name,
-      subtitle: retailCopy(name, 0, 0).lead,
+      title: tr(name),
+      subtitle: sampleCopy(name, 0, 0).lead,
       items: [],
       amount: 0,
       pack: '',
@@ -78,8 +87,8 @@ onMounted(() => {
 <template>
   <section
     class="folio"
-    aria-label="海报示例"
-    aria-roledescription="轮播"
+    :aria-label="tr('海报示例')"
+    :aria-roledescription="tr('轮播')"
     @keydown.left.prevent="step(-1)"
     @keydown.right.prevent="step(1)"
   >
@@ -96,25 +105,27 @@ onMounted(() => {
         class="ai-demo"
         :class="['front', 'right', 'left'][delta(i)]"
         :disabled="busy"
-        :aria-label="(i === active ? '体验' : '预览') + s.name + '海报'"
+        :aria-label="tr((i === active ? '体验' : '预览') + s.name + '海报')"
         @click="choose(i)"
       >
         <img :src="s.photo" alt="" draggable="false" />
         <canvas v-show="loaded[i]" aria-hidden="true" />
-        <span :class="{ concealed: loaded[i] }">{{ s.name }}</span>
+        <span :class="{ concealed: loaded[i] }">{{ tr(s.name) }}</span>
       </button>
     </div>
     <div class="folio-index">
       <button
         v-for="(s, i) in slides"
         :key="i"
-        :aria-label="'展示' + s.name"
+        :aria-label="tr('展示' + s.name)"
         :aria-pressed="i === active"
         @click="active = i"
       >
         <i />
       </button>
     </div>
-    <button class="sample-link" :disabled="busy" @click="tryActive"><MousePointerClick />用这张图试做</button>
+    <button class="sample-link" :disabled="busy" @click="tryActive">
+      <MousePointerClick />{{ tr('用这张图试做') }}
+    </button>
   </section>
 </template>

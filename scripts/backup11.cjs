@@ -85,7 +85,7 @@ async function run() {
     await click(a, '保存资料')
     await a.locator('.sf-profile h3').filter({ hasText: shop }).waitFor()
     await click(a, '返回创作')
-    await a.locator('.sea-box input').last().setInputFiles('.cache/learn/test-0.png')
+    await a.locator('.sea-box input').last().setInputFiles('.cache/v06/client/sample.jpg')
     await a.locator('.ai-local,.ai-name').first().waitFor()
     if (await a.locator('.ai-local').isVisible()) await a.locator('.ai-local').click()
     await a.locator('.ai-name').fill('干贝')

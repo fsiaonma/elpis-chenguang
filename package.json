@@ -71,6 +71,8 @@
     "verify:pages": "node tests/pages.cjs",
     "verify:graphic": "node scripts/graphic-check.cjs",
     "verify:worker": "node scripts/verify-worker.mjs",
-    "verify:source": "npm test && npm run build && npm run verify:business && npm run build:phone && npm run verify:worker"
+    "verify:source": "npm test && npm run build && npm run verify:business && npm run build:phone && npm run verify:worker",
+    "build:pages": "vue-tsc -p mobile/tsconfig.json && node mobile/build.mjs --pages",
+    "verify:parity": "node tests/pages-parity.cjs"
   }
 }
