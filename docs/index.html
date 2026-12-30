@@ -3,20 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#fcfaff" />
-    <title>呈光 AI · 商品海报与朋友圈文案</title>
+    <meta name="theme-color" content="#110f14" />
+    <title>呈光 AI · 一张商品照，生成海报和朋友圈文案</title>
     <meta
       name="description"
       content="用呈光 AI 把一张商品照做成海报，配上自然的朋友圈文案。查看鲜花、烘焙和箱包的使用示例，在微信里打开即可体验。"
     />
-    <meta property="og:title" content="呈光 AI · 商品海报与朋友圈文案" />
+    <meta property="og:title" content="呈光 AI · 一张商品照，生成海报和朋友圈文案" />
     <meta
       property="og:image"
       content="https://fsiaonma.github.io/elpis-chenguang/images/tulips-preview.png"
     />
     <link rel="icon" href="./images/light.webp" />
-    <link rel="stylesheet" href="./site/site.css" />
-    <script defer src="./site/site.js"></script>
+    <link rel="stylesheet" href="./site/site.css?v=2" />
+    <script defer src="./site/site.js?v=2"></script>
   </head>
   <body data-page="home">
     <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -43,7 +43,9 @@
     </svg>
     <header class="bar wrap">
       <a class="brand" href="./"
-        ><img width="40" height="40" src="./images/light.webp" alt="" />呈光 <b>AI</b></a
+        ><img width="40" height="40" src="./images/light.webp" alt="" /><span data-en="Chenguang AI"
+          >呈光 AI</span
+        ><b data-en="呈光">Chenguang</b></a
       >
       <nav>
         <a href="./#guide"><span data-en="Guide">使用指南</span></a
@@ -55,7 +57,9 @@
           ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#git" /></svg
           ><span>GitHub</span></a
         >
-        <button id="lang" aria-label="Switch language / 切换语言">EN</button>
+        <button id="lang" aria-label="Switch to English" title="Switch to English">
+          <span lang="zh-CN">中</span><span aria-hidden="true">/</span><span lang="en">EN</span>
+        </button>
         <a href="https://seaflow-h5.active-moth-0679.chatgpt.site/" class="start"
           ><span data-en="Open app">打开呈光</span
           ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#open" /></svg
@@ -64,83 +68,82 @@
     </header>
 
     <main>
-      <section class="intro wrap">
-        <div class="pitch">
-          <div class="eyebrow">
-            <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#shine" /></svg>
-            <span data-en="AI for independent shops">为小店而做的 AI 创作助手</span>
-          </div>
-          <h1>
-            <span data-en="One photo.">一张商品照，</span><br /><em
-              ><span data-en="One post.">一条朋友圈。</span
-              ><svg viewBox="0 0 320 20" aria-hidden="true">
-                <path d="M3 16Q122 -4 314 8 Q150 5 27 19Z" fill="currentColor" /></svg
-            ></em>
-          </h1>
-          <p class="lead">
-            <span
-              data-en="Turn a product shot into a poster and a caption for WeChat Moments. Tweak the wording until it sounds like you."
-              >拍下店里的好物，呈光帮你排好海报、写好配文。换个版式，改两句，就能发到朋友圈。</span
-            >
-          </p>
-          <div class="actions">
-            <a class="btn main" href="https://seaflow-h5.active-moth-0679.chatgpt.site/"
-              ><span data-en="Try it now">立即体验</span>
-              <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#forward" /></svg></a
-            ><a class="btn secondary" id="example-link" href="demo/?item=tulips"
-              ><span data-en="See example">查看使用示例</span></a
-            >
-          </div>
-          <p class="note">
-            <span data-en="No installation needed. The app is in Chinese."
-              >微信里打开即可使用，无需下载安装。</span
-            >
-          </p>
-        </div>
-        <div class="feature">
-          <div class="stage">
-            <div class="photo">
-              <img id="source" src="images/tulips.jpg" alt="郁金香" width="506" height="730" />
-              <span><span data-en="Original">商品原图</span></span>
+      <section class="intro">
+        <div class="wrap">
+          <div class="pitch">
+            <div class="eyebrow">
+              <span data-en="Built on Elpis · For small shops">基于 Elpis · 为小店而做</span>
             </div>
-            <svg
-              class="swoosh"
-              viewBox="0 0 112 60"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M3 54Q24 4 67 22C92 36 42 46 50 24Q57 4 106 9M94 2l13 7-12 10" />
-            </svg>
-            <a class="print" id="print-link" href="demo/?item=tulips"
-              ><img
-                id="poster"
-                src="images/tulips-preview.png"
-                width="366"
-                height="489"
-                alt="郁金香海报"
-                fetchpriority="high"
-            /></a>
-            <article class="quote">
-              <div class="row">
-                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#shine" /></svg>
-                <span data-en="Caption">朋友圈文案</span
-                ><button data-copy aria-label="复制文案 / Copy caption" title="复制 / Copy">
-                  <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#copy" /></svg>
-                </button>
-              </div>
-              <p id="caption" aria-live="polite">
-                餐桌上给花腾个位置吧。几枝郁金香插进玻璃瓶，早上坐下来喝粥，一抬头就能看见。
-              </p>
-            </article>
+            <h1>
+              <span data-en="Chenguang AI">呈光 AI</span>
+              <span data-en="One photo becomes">一张商品照，生成</span>
+              <em data-en="a poster and caption.">海报和朋友圈文案</em>
+            </h1>
+            <p class="lead">
+              <span
+                data-en="Confirm the product name and choose a tone. Swap layouts and edit the caption before sharing on WeChat Moments."
+                >拍下商品，核对品名，选个喜欢的语气。海报能换版式，配文也能改成你的口吻。</span
+              >
+            </p>
+            <div class="actions">
+              <a class="btn main" href="https://seaflow-h5.active-moth-0679.chatgpt.site/"
+                ><span data-en="Try it now">立即体验</span>
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#forward" /></svg></a
+              ><a class="btn secondary" id="example-link" href="demo/?item=tulips"
+                ><span data-en="See example">查看使用示例</span></a
+              >
+            </div>
+            <p class="note">
+              <span data-en="No installation needed. The app is in Chinese."
+                >微信里打开即可使用，无需下载安装。</span
+              >
+            </p>
           </div>
-          <div class="switch" role="group" aria-label="商品示例 / Products">
-            <button data-show="0" aria-pressed="true"><span data-en="Flowers">鲜花</span></button
-            ><button data-show="1" aria-pressed="false"><span data-en="Bakery">烘焙</span></button
-            ><button data-show="2" aria-pressed="false"><span data-en="Bags">箱包</span></button>
+          <div class="feature">
+            <div class="stage">
+              <div class="photo">
+                <img id="source" src="images/tulips.jpg" alt="郁金香" width="506" height="730" />
+                <span><span data-en="Original">商品原图</span></span>
+              </div>
+              <svg
+                class="swoosh"
+                viewBox="0 0 112 60"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3 54Q24 4 67 22C92 36 42 46 50 24Q57 4 106 9M94 2l13 7-12 10" />
+              </svg>
+              <a class="print" id="print-link" href="demo/?item=tulips"
+                ><img
+                  id="poster"
+                  src="images/tulips-preview.png"
+                  width="366"
+                  height="489"
+                  alt="郁金香海报"
+                  fetchpriority="high"
+              /></a>
+              <article class="quote">
+                <div class="row">
+                  <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#shine" /></svg>
+                  <span data-en="Caption">朋友圈文案</span
+                  ><button data-copy aria-label="复制文案 / Copy caption" title="复制 / Copy">
+                    <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#copy" /></svg>
+                  </button>
+                </div>
+                <p id="caption" aria-live="polite">
+                  餐桌上给花腾个位置吧。几枝郁金香插进玻璃瓶，早上坐下来喝粥，一抬头就能看见。
+                </p>
+              </article>
+            </div>
+            <div class="switch" role="group" aria-label="商品示例 / Products">
+              <button data-show="0" aria-pressed="true"><span data-en="Flowers">鲜花</span></button
+              ><button data-show="1" aria-pressed="false"><span data-en="Bakery">烘焙</span></button
+              ><button data-show="2" aria-pressed="false"><span data-en="Bags">箱包</span></button>
+            </div>
           </div>
         </div>
       </section>
@@ -260,7 +263,14 @@
           ></a>
         </div>
         <figure>
-          <img src="images/invite.png" alt="呈光 AI 体验二维码" width="132" height="132" loading="lazy" />
+          <img
+            src="images/invite.png"
+            alt="呈光 AI 体验二维码"
+            data-alt-en="QR code to open Chenguang AI"
+            width="132"
+            height="132"
+            loading="lazy"
+          />
           <figcaption><span data-en="Scan in WeChat">微信扫码体验</span></figcaption>
         </figure>
       </section>
@@ -268,7 +278,9 @@
     <footer>
       <div class="wrap">
         <a class="brand" href="./"
-          ><img width="40" height="40" src="./images/light.webp" alt="" />呈光 <b>AI</b></a
+          ><img width="40" height="40" src="./images/light.webp" alt="" /><span data-en="Chenguang AI"
+            >呈光 AI</span
+          ><b data-en="呈光">Chenguang</b></a
         >
         <div class="footlinks">
           <a href="./#guide"><span data-en="Guide">使用指南</span></a
@@ -278,7 +290,8 @@
         <a href="https://github.com/fsiaonma/elpis-chenguang"
           >GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#open" /></svg></a
         ><a href="https://github.com/fsiaonma/elpis"
-          >Built on Elpis <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#open" /></svg
+          ><span data-en="Built on Elpis">基于 Elpis 构建</span>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#open" /></svg
         ></a>
       </div>
     </footer>

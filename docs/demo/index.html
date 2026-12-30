@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <meta name="theme-color" content="#fcfaff" />
+    <meta name="theme-color" content="#110f14" />
     <title>使用示例 · 呈光 AI</title>
     <meta
       name="description"
@@ -15,8 +15,8 @@
       content="https://fsiaonma.github.io/elpis-chenguang/images/tulips-preview.png"
     />
     <link rel="icon" href="../images/light.webp" />
-    <link rel="stylesheet" href="../site/site.css" />
-    <script defer src="../site/site.js"></script>
+    <link rel="stylesheet" href="../site/site.css?v=2" />
+    <script defer src="../site/site.js?v=2"></script>
   </head>
   <body data-page="demo">
     <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -43,7 +43,9 @@
     </svg>
     <header class="bar wrap">
       <a class="brand" href="../"
-        ><img width="40" height="40" src="../images/light.webp" alt="" />呈光 <b>AI</b></a
+        ><img width="40" height="40" src="../images/light.webp" alt="" /><span data-en="Chenguang AI"
+          >呈光 AI</span
+        ><b data-en="呈光">Chenguang</b></a
       >
       <nav>
         <a href="../#guide"><span data-en="Guide">使用指南</span></a
@@ -55,7 +57,9 @@
           ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#git" /></svg
           ><span>GitHub</span></a
         >
-        <button id="lang" aria-label="Switch language / 切换语言">EN</button>
+        <button id="lang" aria-label="Switch to English" title="Switch to English">
+          <span lang="zh-CN">中</span><span aria-hidden="true">/</span><span lang="en">EN</span>
+        </button>
         <a href="https://seaflow-h5.active-moth-0679.chatgpt.site/" class="start"
           ><span data-en="Open app">打开呈光</span
           ><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#open" /></svg
@@ -160,7 +164,9 @@
     <footer>
       <div class="wrap">
         <a class="brand" href="../"
-          ><img width="40" height="40" src="../images/light.webp" alt="" />呈光 <b>AI</b></a
+          ><img width="40" height="40" src="../images/light.webp" alt="" /><span data-en="Chenguang AI"
+            >呈光 AI</span
+          ><b data-en="呈光">Chenguang</b></a
         >
         <div class="footlinks">
           <a href="../#guide"><span data-en="Guide">使用指南</span></a
@@ -170,7 +176,8 @@
         <a href="https://github.com/fsiaonma/elpis-chenguang"
           >GitHub <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#open" /></svg></a
         ><a href="https://github.com/fsiaonma/elpis"
-          >Built on Elpis <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#open" /></svg
+          ><span data-en="Built on Elpis">基于 Elpis 构建</span>
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><use href="#open" /></svg
         ></a>
       </div>
     </footer>

@@ -31,14 +31,23 @@ async function verify() {
         })
         const dims = await p.evaluate(() => [innerWidth, document.documentElement.scrollWidth])
         assert.ok(dims[1] <= width + 1, label + width + ' out of bounds ' + dims)
+        const bar = await p.evaluate(() => {
+          const rect = (selector) => document.querySelector(selector).getBoundingClientRect()
+          return rect('header .brand').right <= rect('.tools').left && rect('.tools').right <= innerWidth
+        })
+        assert.ok(bar, label + width + ' header overlap')
         if (process.env.SHOTS)
           await p.screenshot({
             path: process.env.SHOTS + '/' + label + width + '.png',
             animations: 'disabled',
           })
       }
+      await p.addInitScript(() => localStorage.setItem('cg-site-lang', 'en'))
       await p.goto(base, { waitUntil: 'domcontentloaded' })
       await check('home')
+      assert.equal(await q('html').getAttribute('lang'), 'zh-CN')
+      assert.match(await q('h1').innerText(), /呈光 AI\s*一张商品照，生成\s*海报和朋友圈文案/)
+      assert.match(await q('.bar .brand').innerText(), /呈光 AI/)
       assert.match(
         await q('.start').getAttribute('href'),
         /^https:\/\/seaflow-h5\.active-moth-0679\.chatgpt\.site\/$/,
@@ -47,6 +56,10 @@ async function verify() {
       assert.match(await q('#poster').getAttribute('src'), /croissant/)
       await q('#lang').click()
       await check('en')
+      assert.equal(new URL(p.url()).searchParams.get('lang'), 'en')
+      assert.match(await q('h1').innerText(), /Chenguang AI[\s\S]*poster and caption/)
+      assert.match(await q('nav a').getAttribute('href'), /lang=en#guide/)
+      assert.match(await q('#example-link').getAttribute('href'), /item=croissant&lang=en/)
       await q('#lang').click()
       await q('[data-step="2"]').click()
       assert.match(await q('#screen').getAttribute('src'), /save.png/)
@@ -82,6 +95,10 @@ async function verify() {
       await q('.back').click()
       await q('#source').waitFor()
       assert.equal(await q('html').getAttribute('lang'), 'en')
+      await q('#lang').click()
+      assert.equal(new URL(p.url()).searchParams.has('lang'), false)
+      await p.reload()
+      assert.equal(await q('html').getAttribute('lang'), 'zh-CN')
       console.log('PASS', width)
       await p.close()
     }

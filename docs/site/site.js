@@ -47,13 +47,13 @@ const dir = demo ? '../images/' : 'images/'
 const url = new URL(location.href)
 let index = samples.findIndex((x) => x.slug === url.searchParams.get('item'))
 if (index < 0) index = demo ? 1 : 0
-let en = false,
+// Plain links always open in Chinese. English stays with the shared URL.
+let en = url.searchParams.get('lang') === 'en',
   mode = 'after',
   timer
-try {
-  en = localStorage.getItem('cg-site-lang') === 'en'
-} catch {}
-if (['zh', 'en'].includes(url.searchParams.get('lang'))) en = url.searchParams.get('lang') === 'en'
+const links = all('a[href]').filter((a) => a.origin === location.origin && !a.hasAttribute('download'))
+const description = $('meta[name="description"]')
+const chineseDescription = description.content
 const tr = (values) => values[Number(en)]
 const drafts = new Map()
 const key = () => index + '-' + en
@@ -88,7 +88,7 @@ function show() {
     $('#source').src = dir + s.slug + '.jpg'
     $('#source').alt = tr(s.name)
     caption.textContent = tr(s.copy)
-    $('#print-link').href = $('#example-link').href = 'demo/?item=' + s.slug + '&lang=' + (en ? 'en' : 'zh')
+    $('#print-link').href = $('#example-link').href = 'demo/?item=' + s.slug + (en ? '&lang=en' : '')
   }
 }
 function translate() {
@@ -98,24 +98,39 @@ function translate() {
       ? 'Examples · Chenguang AI'
       : 'Chenguang AI · Posters and WeChat captions'
     : title
-  $('#lang').textContent = en ? '中文' : 'EN'
+  $('meta[property="og:title"]').content = document.title
+  description.content = en
+    ? 'Turn a product photo into a poster and caption for WeChat Moments. Explore examples for florists, bakeries and boutiques.'
+    : chineseDescription
+  const switchLabel = en ? '切换为中文' : 'Switch to English'
+  $('#lang').setAttribute('aria-label', switchLabel)
+  $('#lang').title = switchLabel
+  for (const a of links) {
+    const dest = new URL(a.href)
+    if (en) dest.searchParams.set('lang', 'en')
+    else dest.searchParams.delete('lang')
+    a.href = dest.href
+  }
+  for (const img of all('[data-alt-en]')) {
+    img.dataset.altZh ??= img.alt
+    img.alt = en ? img.dataset.altEn : img.dataset.altZh
+  }
   for (const el of all('[data-en]')) {
     el.dataset.zh ??= el.textContent
     el.textContent = en ? el.dataset.en : el.dataset.zh
   }
+  if (!demo) $('#screen').alt = $('[data-step][aria-pressed="true"] strong').textContent
   show()
 }
 function syncUrl() {
   if (demo) url.searchParams.set('item', samples[index].slug)
   url.hash = location.hash
-  if (url.searchParams.has('lang')) url.searchParams.set('lang', en ? 'en' : 'zh')
-  if (demo || url.searchParams.has('lang')) history.replaceState(null, '', url)
+  if (en) url.searchParams.set('lang', 'en')
+  else url.searchParams.delete('lang')
+  history.replaceState(history.state, '', url)
 }
 $('#lang').onclick = () => {
   en = !en
-  try {
-    localStorage.setItem('cg-site-lang', en ? 'en' : 'zh')
-  } catch {}
   syncUrl()
   translate()
 }
