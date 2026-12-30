@@ -1,0 +1,96 @@
+const { chromium } = require('playwright-core')
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const base = process.env.PAGES_URL || 'http://127.0.0.1:9086/'
+async function verify() {
+  const b = await chromium.launch({ channel: 'chrome', headless: true })
+  const errors = []
+  try {
+    for (const width of [1440, 390, 320, 768, 1024]) {
+      const p = await b.newPage({
+        viewport: { width, height: width === 320 ? 650 : width === 390 ? 844 : 900 },
+        isMobile: width < 720,
+        hasTouch: width < 720,
+        reducedMotion: 'reduce',
+        permissions: ['clipboard-read', 'clipboard-write'],
+      })
+      const q = (s) => p.locator(s).first()
+      p.setDefaultTimeout(12000)
+      p.on('pageerror', (e) => errors.push(e.message))
+      p.on('response', (r) => {
+        if (r.status() >= 400) errors.push([r.status(), r.url()])
+      })
+      async function check(label) {
+        await p.evaluate(async () => {
+          await document.fonts.ready
+          await Promise.all(
+            Array.from(document.images)
+              .filter((i) => i.loading !== 'lazy')
+              .map((i) => i.decode()),
+          )
+        })
+        const dims = await p.evaluate(() => [innerWidth, document.documentElement.scrollWidth])
+        assert.ok(dims[1] <= width + 1, label + width + ' out of bounds ' + dims)
+        if (process.env.SHOTS)
+          await p.screenshot({
+            path: process.env.SHOTS + '/' + label + width + '.png',
+            animations: 'disabled',
+          })
+      }
+      await p.goto(base, { waitUntil: 'domcontentloaded' })
+      await check('home')
+      assert.match(
+        await q('.start').getAttribute('href'),
+        /^https:\/\/seaflow-h5\.active-moth-0679\.chatgpt\.site\/$/,
+      )
+      await q('[data-show="1"]').click()
+      assert.match(await q('#poster').getAttribute('src'), /croissant/)
+      await q('#lang').click()
+      await check('en')
+      await q('#lang').click()
+      await q('[data-step="2"]').click()
+      assert.match(await q('#screen').getAttribute('src'), /save.png/)
+      await q('summary').click()
+      assert.equal(await q('details').getAttribute('open'), '')
+      await q('#example-link').click()
+      await q('#demo-title').waitFor()
+      await check('demo')
+      assert.match(await q('#demo-title').innerText(), /可颂/)
+      await q('[data-mode=before]').click()
+      assert.match(await q('#poster').getAttribute('src'), /croissant.jpg/)
+      await q('[data-mode=after]').click()
+      await q('#caption').fill('一杯咖啡，配一只可颂。')
+      await q('[data-show="2"]').click()
+      assert.match(await q('#caption').inputValue(), /手袋/)
+      await q('[data-show="1"]').click()
+      assert.equal(await q('#caption').inputValue(), '一杯咖啡，配一只可颂。')
+      await q('[data-copy]').click()
+      await q('#status').waitFor()
+      assert.equal(await p.evaluate(() => navigator.clipboard.readText()), '一杯咖啡，配一只可颂。')
+      await q('#reset').click()
+      assert.match(await q('#caption').inputValue(), /酥皮/)
+      if (width === 390) {
+        const wait = p.waitForEvent('download')
+        await q('#save').click()
+        const file = await wait
+        assert.equal(file.suggestedFilename(), 'chenguang-croissant.png')
+        const buf = fs.readFileSync(await file.path())
+        assert.deepEqual([buf.readUInt32BE(16), buf.readUInt32BE(20)], [1200, 1600])
+      }
+      await q('#lang').click()
+      await check('demo-en')
+      await q('.back').click()
+      await q('#source').waitFor()
+      assert.equal(await q('html').getAttribute('lang'), 'en')
+      console.log('PASS', width)
+      await p.close()
+    }
+    assert.deepEqual(errors, [])
+  } finally {
+    await b.close()
+  }
+}
+verify().catch((e) => {
+  console.error(e)
+  process.exitCode = 1
+})
